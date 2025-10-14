@@ -1,0 +1,12 @@
+_version = 1.0
+
+[brn-ex-iteration-1]
+activity_id = "brn-ex-iteration-1"
+
+[team]
+members = [
+    "cantemacjc025@student.wethinkcode.co.za",
+    "gomotencjc025@student.wethinkcode.co.za",
+    "ludamulcjc025@student.wethinkcode.co.za",
+    "olmolapcjc025@student.wethinkcode.co.za"
+]
