@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /*@Description
  * As a player
- * I want to check the current state of the my robot in the world
+ * I want to check the current state of the robot in the world
  * So that I can monitor the position, direction, status
  * */
 public class RobotStateTests {
