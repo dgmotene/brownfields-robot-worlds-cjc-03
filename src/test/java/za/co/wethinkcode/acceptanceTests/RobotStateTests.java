@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * I want to check the current state of the my robot in the world
  * So that I can monitor the position, direction, status
  * */
-public class GetRobotStateTests {
+public class RobotStateTests {
     private final static int DEFAULT_PORT = 5000;
     private final static String DEFAULT_IP = "localhost";
     private final RobotWorldClient serverClient = new RobotWorldJsonClient();
