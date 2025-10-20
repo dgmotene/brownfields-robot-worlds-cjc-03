@@ -88,6 +88,34 @@ public class LaunchRobotTests {
     * When i try to launch another robot then i should get an "ERROR" response
     * And the message "No more space in the world"
     * */
+    @Test
+    void noSpaceForRobotLaunchShouldFail(){
+        // Given that I am connected to a running Robot Worlds server
+        // And the world is of size 1x1 (The world is configured or hardcoded to this size)
+        assertTrue(serverClient.isConnected());
+
+        // When I send a valid launch request to the server
+        String request = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode response = serverClient.sendRequest(request);
+
+        String request1 = "{" +
+                " \"robot\": \"ROB1\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode response1 = serverClient.sendRequest(request1);
+
+        // Then I should get a "ERROR" response from the server
+        assertNotNull(response1.get("result"));
+        assertEquals("ERROR", response1.get("result").asText());
+
+        assertNotNull(response1.get("data"));
+        assertEquals("No more space in this world", response1.get("data").get("message").asText());
+    }
 
 
     /*
