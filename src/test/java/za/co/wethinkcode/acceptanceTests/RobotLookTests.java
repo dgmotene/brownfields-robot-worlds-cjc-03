@@ -1,20 +1,74 @@
 package za.co.wethinkcode.acceptanceTests;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import za.co.wethinkcode.utils.RobotWorldClient;
+import za.co.wethinkcode.utils.RobotWorldJsonClient;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ *As a player
+ * I want to look around the robots current position in the world
+ * So that I can detect Obstacles in the world
+ * */
 public class RobotLookTests {
+    private final static int DEFAULT_PORT = 5000;
+    private final static String DEFAULT_IP = "localhost";
+    private final RobotWorldClient serverClient = new RobotWorldJsonClient();
 
-    /*
-     * @Description
-     *As a player
-     * I want to look around the robots current position in the world
-     * So that i can detect Obstacles in the world
-     * */
+    @BeforeEach
+    void connectToServer(){
+        serverClient.connect(DEFAULT_IP, DEFAULT_PORT);
+    }
 
-    /*Scenario A
-    * Given that Im connected to a running robot worlds server
-    * And the world is empty(No obstacles, no other robots)
-    * And my robot "HAL" is launch and active in the world
-    * When i send a "look" command to the server
-    * Then I should get an "OK" response
-    * and the "Obstacles" list and the data should be empty*/
+    @AfterEach
+    void disconnectFromServer(){
+        serverClient.disconnect();
+    }
+
+
+    @Test
+    void LookCommandShouldSeeOnlyEdges(){
+        //Given that Im connected to a running robot worlds server
+        //And the world is empty(No obstacles, no other robots)
+        assertTrue(serverClient.isConnected());
+
+        //And my robot "HAL" is launched and active in the world
+        String request = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode response = serverClient.sendRequest(request);
+
+        // Then I should get a valid response from the server
+        assertNotNull(response.get("result"));
+        assertEquals("OK", response.get("result").asText());
+
+        //When i send a "look" command to the server
+        String lookRequest = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"look\"," +
+                " \"arguments\": []" +
+                "}";
+
+        JsonNode lookResponse = serverClient.sendRequest(lookRequest);
+
+        // Then I should get a valid response from the server
+        assertNotNull(lookResponse.get("result"));
+        assertEquals("OK", lookResponse.get("result").asText());
+
+        //and the "Obstacles" list and the data should be empty*/
+        assertNotNull(lookResponse.get("data").get("objects"));
+        assertTrue(lookResponse.get("data").get("objects").isArray());
+        assertEquals(4, lookResponse.get("data").get("objects").size());
+    }
+
+
+
+
+
 
 }
