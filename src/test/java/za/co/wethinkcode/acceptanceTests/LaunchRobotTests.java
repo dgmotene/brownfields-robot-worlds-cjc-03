@@ -79,4 +79,23 @@ public class LaunchRobotTests {
         assertNotNull(response.get("data").get("message"));
         assertTrue(response.get("data").get("message").asText().contains("Unsupported command"));
     }
+
+    /*
+    * TODO: The world has no space for a robot
+    *
+    * Given the world is a 1x1
+    * And there is already 1 robot in the world
+    * When i try to launch another robot then i should get an "ERROR" response
+    * And the message "No more space in the world"
+    * */
+
+
+    /*
+    * TODO: Robot with same name is already in the world
+    *
+    * Given the robot named "HAL" is already in the world
+    * When i try to launch another robot with the same name "HAL"
+    * Then I should get an "ERROR" response
+    * And the message "Too many of you in this world"
+    *  */
 }
