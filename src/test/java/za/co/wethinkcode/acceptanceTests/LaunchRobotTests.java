@@ -126,4 +126,35 @@ public class LaunchRobotTests {
     * Then I should get an "ERROR" response
     * And the message "Too many of you in this world"
     *  */
+    @Test
+    void duplicateRobotNameShouldFail(){
+        // Given that I am connected to a running Robot Worlds server
+        assertTrue(serverClient.isConnected());
+
+        // Launch the first robot "HAL"
+        String request = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode firstLaunch = serverClient.sendRequest(request);
+        assertEquals("OK", firstLaunch.get("result").asText());
+
+        // When I try to launch another robot with the same name "HAL"
+        String duplicateRequest = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode duplicateResponse = serverClient.sendRequest(duplicateRequest);
+
+        // Then I should get an error response
+        assertNotNull(duplicateResponse.get("result"));
+        assertEquals("ERROR", duplicateResponse.get("result").asText());
+
+        // And the message should be "Too many of you in this world"
+        assertNotNull(duplicateResponse.get("data"));
+        assertEquals("Too many of you in this world", duplicateResponse.get("data").get("message").asText());
+    }
 }
+
