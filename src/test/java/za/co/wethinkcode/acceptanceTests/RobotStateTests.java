@@ -89,7 +89,7 @@ public class RobotStateTests {
         // And the message "Robot does not exist"
         assertNotNull(stateResponse.get("data"));
         assertNotNull(stateResponse.get("data").get("message"));
-        assertTrue(stateResponse.get("data").get("message").asText().contains("Robot does not exist"));
+        assertTrue(stateResponse.get("data").get("message").asText().contains("Robot not found"));
 
     }
 }
