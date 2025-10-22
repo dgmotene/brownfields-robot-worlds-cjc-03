@@ -1,5 +1,8 @@
 package za.co.wethinkcode.client.connection;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -13,6 +16,7 @@ public class ClientConnection {
     private Socket socket;
     private PrintWriter out;
     private Scanner in;
+    private final ObjectMapper mapper = new ObjectMapper();
 
     /**
      * Creates a new uninitialized client connection.
@@ -122,6 +126,21 @@ public class ClientConnection {
             }
         } catch (IOException e) {
             System.out.println("Error closing connection: " + e.getMessage());
+        }
+    }
+
+    public JsonNode sendRequest(String request) {
+        send(request);
+        String response = receive();
+
+        if (response == null) {
+            throw new RuntimeException("No response from server.");
+        }
+
+        try {
+            return mapper.readTree(response);
+        } catch (IOException e) {
+            throw  new RuntimeException("Failed to parse JSON response: " + response, e);
         }
     }
 }
