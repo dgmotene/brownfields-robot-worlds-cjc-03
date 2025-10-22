@@ -19,6 +19,8 @@ public class ServerCommandProcessor {
     private final World world;
     private final Gson gson = new Gson();
     private final CommandFactory commandFactory;
+    // Name of the robot associated with this processor's client (if any)
+    private String associatedRobotName = null;
 
     /**
      * Creates a new ServerCommandProcessor instance to handle robot and world commands.
@@ -61,6 +63,13 @@ public class ServerCommandProcessor {
         }
     }
 
+    /**
+     * Returns the robot name associated with this processor's client, or null if none.
+     */
+    public String getAssociatedRobotName() {
+        return associatedRobotName;
+    }
+
     private String processRobotCommand(JsonObject request) {
         Robot robot = world.getRobotByName(request.get("robot").getAsString());
 
@@ -82,7 +91,7 @@ public class ServerCommandProcessor {
             case "fire" -> processFireCommand(robotName);
             case "reload" -> processReloadCommand(robotName);
             case "repair" -> processRepairCommand(robotName);
-            default -> createErrorResponse("Unknown command: " + command);
+            default -> createErrorResponse("Unsupported command: " + command);
         };
     }
 
@@ -118,6 +127,9 @@ public class ServerCommandProcessor {
             robot.setShields(shields);
             robot.setShots(shots);
             world.addRobot(robot);
+
+            // Associate this processor (and therefore the client) with the newly launched robot
+            this.associatedRobotName = robotName;
 
             return createSuccessResponse(robot);
         } catch (Exception e) {
@@ -270,8 +282,11 @@ public class ServerCommandProcessor {
 
     private String createErrorResponse(String message) {
         JsonObject response = new JsonObject();
+        JsonObject data = new JsonObject();
         response.addProperty("result", "ERROR");
-        response.addProperty("message", message);
+        data.addProperty("message", message);
+        response.add("data", data);
+
         return gson.toJson(response);
     }
 }

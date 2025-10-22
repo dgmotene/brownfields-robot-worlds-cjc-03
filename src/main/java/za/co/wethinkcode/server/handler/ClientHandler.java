@@ -59,6 +59,17 @@ public class ClientHandler extends Thread {
 
     private void closeClientSocket() {
         try {
+            // If this client launched a robot, remove it from the world before closing the socket
+
+            String robotName = commandProcessor.getAssociatedRobotName();
+            if (robotName != null) {
+                // Find the robot and remove it
+                var robot = world.getRobotByName(robotName);
+                if (robot != null) {
+                    world.removeRobot(robot);
+                }
+            }
+
             clientSocket.close();
             System.out.println("Client disconnected");
         } catch (IOException e) {
