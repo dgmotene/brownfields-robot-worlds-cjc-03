@@ -180,7 +180,7 @@ public class ServerCommandProcessor {
         return gson.toJson(response);
     }
 
-    private String processForwardCommand(String robotName, JsonObject request) {
+    private String processMovementCommand(String robotName, JsonObject request, String type) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
             return createErrorResponse("Robot not found");
@@ -194,25 +194,24 @@ public class ServerCommandProcessor {
             }
         }
 
+        Command command;
+        if (type.equals("forward")) {
+            command = commandFactory.createForwardCommand(robot, steps);
+        } else if (type.equals("back")) {
+            command = commandFactory.createBackCommand(robot, steps);
+        } else {
+            return createErrorResponse("Unknown movement command: " + type);
+        }
+
+        return command.execute();
+    }
+
+    private String processForwardCommand(String robotName, JsonObject request) {
         Command command = commandFactory.createForwardCommand(robot, steps);
         return command.execute();
     }
 
     private String processBackCommand(String robotName, JsonObject request) {
-        Robot robot = world.getRobotByName(robotName);
-        if (robot == null) {
-            return createErrorResponse("Robot not found");
-        }
-
-        int steps = 1;
-
-        if (request.has("arguments")) {
-            JsonArray args = request.getAsJsonArray("arguments");
-            if (!args.isEmpty()) {
-                steps = args.get(0).getAsInt();
-            }
-        }
-
         Command command = commandFactory.createBackCommand(robot, steps);
         return command.execute();
     }
