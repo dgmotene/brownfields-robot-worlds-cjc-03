@@ -10,6 +10,9 @@ import za.co.wethinkcode.server.utils.PositionFinder;
 import za.co.wethinkcode.server.utils.VisionFinder;
 import za.co.wethinkcode.server.world.World;
 
+import java.util.Map;
+import java.util.function.Function;
+
 /**
  * The ServerCommandProcessor class handles all incoming commands on the server side.
  * It processes messages from clients, interprets robot and world-related commands, and
@@ -71,28 +74,40 @@ public class ServerCommandProcessor {
     }
 
     private String processRobotCommand(JsonObject request) {
-        Robot robot = world.getRobotByName(request.get("robot").getAsString());
+        String robotName = request.get("robot").getAsString();
+        Robot robot = world.getRobotByName(robotName);
 
-
-        if (robot != null && robot.getStatus() == Robot.Status.DEAD) {
+        if (!isRobotValid(robot)) {
             return createErrorResponse("Robot is DEAD and cannot execute commands");
         }
 
         String command = request.get("command").getAsString();
-        String robotName = request.get("robot").getAsString();
+        return executeCommand(command, robotName, request);
+    }
 
-        return switch (command) {
-            case "launch" -> processLaunchCommand(robotName, request);
-            case "look" -> processLookCommand(robotName);
-            case "state" -> processStateCommand(robotName);
-            case "forward" -> processForwardCommand(robotName, request);
-            case "back" -> processBackCommand(robotName, request);
-            case "turn" -> processTurnCommand(robotName, request);
-            case "fire" -> processFireCommand(robotName);
-            case "reload" -> processReloadCommand(robotName);
-            case "repair" -> processRepairCommand(robotName);
-            default -> createErrorResponse("Unsupported command: " + command);
-        };
+    private boolean isRobotValid(Robot robot) {
+        return robot != null && robot.getStatus() != Robot.Status.DEAD;
+    }
+
+    private String executeCommand(String command, String robotName, JsonObject request) {
+        Map<String, Function<JsonObject, String>> commandHandlers = Map.of(
+                "launch", req -> processLaunchCommand(robotName, req),
+                "look", req -> processLookCommand(robotName),
+                "state", req -> processStateCommand(robotName),
+                "forward", req -> processForwardCommand(robotName, req),
+                "back", req -> processBackCommand(robotName, req),
+                "turn", req -> processTurnCommand(robotName, req),
+                "fire", req -> processFireCommand(robotName),
+                "reload", req -> processReloadCommand(robotName),
+                "repair", req -> processRepairCommand(robotName)
+        );
+
+        Function<JsonObject, String> handler = commandHandlers.get(command);
+        if (handler == null) {
+            return createErrorResponse("Unknown command: " + command);
+        }
+
+        return handler.apply(request);
     }
 
     private String processLaunchCommand(String robotName, JsonObject request) {
