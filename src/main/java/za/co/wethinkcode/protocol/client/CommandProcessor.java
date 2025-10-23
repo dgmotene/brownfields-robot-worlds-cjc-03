@@ -5,6 +5,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import za.co.wethinkcode.client.Play;
 
+import java.util.Map;
+import java.util.function.Function;
+
 /**
  * Handles client command parsing and converts commands into JSON to send to the server.
  * Maintains reference to the Play class for robot context.
@@ -24,23 +27,33 @@ public class CommandProcessor {
         this.robotName = name;
     }
 
+    /**
+     * Converts a string command input to a JSON command string if valid.
+     * Returns an error JSON if invalid or unknown command.
+     */
     public String convertToJsonCommand(String input) {
         String trimmed = input.trim();
-        if (trimmed.isEmpty()) {
-            return createErrorResponse("Empty command");
-        }
+        if (trimmed.isEmpty()) return createErrorResponse("Empty command");
 
         String[] parts = trimmed.split(" ");
         String command = parts[0].toLowerCase();
 
+        Map<String, Function<String[], String>> handlers = Map.of(
+                "launch", this::handleLaunch,
+                "look", args -> handleSimpleCommand("look", args),
+                "state", args -> handleSimpleCommand("state", args),
+                "fire", args -> handleSimpleCommand("fire", args),
+                "reload", args -> handleSimpleCommand("reload", args),
+                "repair", args -> handleSimpleCommand("repair", args),
+                "forward", args -> handleMove("forward", args),
+                "back", args -> handleMove("back", args),
+                "turn", this::handleTurn
+        );
+
         try {
-            return switch (command) {
-                case "launch" -> handleLaunch(parts);
-                case "look", "state", "fire", "reload", "repair" -> handleSimpleCommand(command, parts);
-                case "forward", "back" -> handleMove(command, parts);
-                case "turn" -> handleTurn(parts);
-                default -> createErrorResponse("Unknown command");
-            };
+            Function<String[], String> handler = handlers.get(command);
+            if (handler == null) return createErrorResponse("Unknown command");
+            return handler.apply(parts);
         } catch (IllegalArgumentException e) {
             return createErrorResponse(e.getMessage());
         }

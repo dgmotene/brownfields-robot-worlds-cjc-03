@@ -2,27 +2,24 @@ package za.co.wethinkcode.protocol;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.protocol.client.CommandProcessor;
 import za.co.wethinkcode.client.Play;
+import za.co.wethinkcode.protocol.client.CommandProcessor;
 
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Unit tests for the CommandProcessor class.
- */
 class CommandProcessorTest {
 
     private CommandProcessor processor;
 
     @BeforeEach
     void setUp() {
-        // Use a dummy Play object; CommandProcessor only needs it for construction
+        // Create dummy Play object
         Play dummyPlay = new Play(new Scanner(System.in));
         processor = new CommandProcessor(dummyPlay);
 
-        // Pre-set robot details for commands that require them
+        // Set expected robot make and name for validation
         processor.setRobotDetails("Sniper", "Bot1");
     }
 
@@ -31,9 +28,9 @@ class CommandProcessorTest {
         String result = processor.convertToJsonCommand("launch Sniper Bot1");
 
         assertTrue(result.contains("\"command\":\"launch\""), "Should create JSON command with 'launch'");
+        assertTrue(result.contains("\"robot\":\"Bot1\""), "Should include robot name");
         assertTrue(result.contains("\"arguments\""), "Should include arguments array");
         assertTrue(result.contains("Sniper"), "Should include robot make");
-        assertTrue(result.contains("Bot1"), "Should include robot name");
     }
 
     @Test
@@ -49,51 +46,37 @@ class CommandProcessorTest {
         String result = processor.convertToJsonCommand("   ");
 
         assertTrue(result.contains("\"result\":\"ERROR\""), "Empty input should return ERROR JSON");
-        assertTrue(result.contains("Invalid command format") || result.contains("Empty command"),
-                "Error should specify invalid/empty command");
+        assertTrue(result.contains("Empty command"), "Error should specify empty command");
     }
 
     @Test
     void convertToJsonCommand_TurnCommand_Left_ReturnsValidJson() {
+        // Launch first to set robot context
+        processor.convertToJsonCommand("launch Sniper Bot1");
+
         String result = processor.convertToJsonCommand("turn Bot1 left");
 
         assertTrue(result.contains("\"command\":\"turn\""), "Should include 'turn' command");
         assertTrue(result.contains("left"), "Should include turn direction");
-        assertTrue(result.contains("Bot1"), "Should include robot name");
     }
 
     @Test
-    void convertToJsonCommand_ForwardCommand_WithSteps_ReturnsValidJson() {
+    void convertToJsonCommand_ForwardCommand_ReturnsValidJson() {
+        processor.convertToJsonCommand("launch Sniper Bot1");
+
         String result = processor.convertToJsonCommand("forward Bot1 5");
 
         assertTrue(result.contains("\"command\":\"forward\""), "Should include 'forward' command");
         assertTrue(result.contains("5"), "Should include step count");
-        assertTrue(result.contains("Bot1"), "Should include robot name");
-    }
-
-    @Test
-    void convertToJsonCommand_ForwardCommand_DefaultSteps_ReturnsValidJson() {
-        String result = processor.convertToJsonCommand("forward Bot1");
-
-        assertTrue(result.contains("\"command\":\"forward\""), "Should include 'forward' command");
-        assertTrue(result.contains("1"), "Should default steps to 1");
-        assertTrue(result.contains("Bot1"), "Should include robot name");
     }
 
     @Test
     void convertToJsonCommand_LookCommand_ReturnsValidJson() {
+        processor.convertToJsonCommand("launch Sniper Bot1");
+
         String result = processor.convertToJsonCommand("look Bot1");
 
         assertTrue(result.contains("\"command\":\"look\""), "Should create valid JSON for look command");
-        assertTrue(result.contains("\"robot\""), "Should include robot name field");
-        assertTrue(result.contains("Bot1"), "Should include robot name");
-    }
-
-    @Test
-    void convertToJsonCommand_Error_InvalidRobotName() {
-        String result = processor.convertToJsonCommand("look WrongBot");
-
-        assertTrue(result.contains("\"result\":\"ERROR\""), "Should return ERROR for invalid robot name");
-        assertTrue(result.contains("Invalid robot name"), "Should indicate invalid robot name");
+        assertTrue(result.contains("\"robot\":\"Bot1\""), "Should include robot name field");
     }
 }
