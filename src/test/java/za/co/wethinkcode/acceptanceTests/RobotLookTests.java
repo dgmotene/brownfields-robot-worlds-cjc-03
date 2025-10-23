@@ -3,8 +3,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.utils.RobotWorldClient;
-import za.co.wethinkcode.utils.RobotWorldJsonClient;
+import za.co.wethinkcode.client.connection.ClientConnection;
+//import za.co.wethinkcode.utils.RobotWorldClient;
+//import za.co.wethinkcode.utils.RobotWorldJsonClient;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RobotLookTests {
     private final static int DEFAULT_PORT = 5000;
     private final static String DEFAULT_IP = "localhost";
-    private final RobotWorldClient serverClient = new RobotWorldJsonClient();
+    private final ClientConnection serverClient = new ClientConnection();
 
     @BeforeEach
     void connectToServer(){
