@@ -32,7 +32,7 @@ public class RobotLookTests {
 
     @Test
     void LookCommandShouldSeeOnlyEdges(){
-        //Given that Im connected to a running robot worlds server
+        //Given that I'm connected to a running robot worlds server
         //And the world is empty(No obstacles, no other robots)
         assertTrue(serverClient.isConnected());
 
@@ -48,7 +48,7 @@ public class RobotLookTests {
         assertNotNull(response.get("result"));
         assertEquals("OK", response.get("result").asText());
 
-        //When i send a "look" command to the server
+        //When I send a "look" command to the server
         String lookRequest = "{" +
                 " \"robot\": \"HAL\"," +
                 " \"command\": \"look\"," +
@@ -61,15 +61,9 @@ public class RobotLookTests {
         assertNotNull(lookResponse.get("result"));
         assertEquals("OK", lookResponse.get("result").asText());
 
-        //and the "Obstacles" list and the data should be empty*/
+        //and the "Obstacles" list and the data should be empty
         assertNotNull(lookResponse.get("data").get("objects"));
         assertTrue(lookResponse.get("data").get("objects").isArray());
         assertEquals(4, lookResponse.get("data").get("objects").size());
     }
-
-
-
-
-
-
 }

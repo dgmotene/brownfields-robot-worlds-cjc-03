@@ -81,14 +81,12 @@ public class LaunchRobotTests {
         assertTrue(response.get("data").get("message").asText().contains("Unsupported command"));
     }
 
-    /*
-    * TODO: The world has no space for a robot
-    *
+    /**
     * Given the world is a 1x1
     * And there is already 1 robot in the world
-    * When i try to launch another robot then i should get an "ERROR" response
+    * When I try to launch another robot then I should get an "ERROR" response
     * And the message "No more space in the world"
-    * */
+    */
     @Test
     void noSpaceForRobotLaunchShouldFail(){
         // Given that I am connected to a running Robot Worlds server
@@ -102,6 +100,8 @@ public class LaunchRobotTests {
                 " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
                 "}";
         JsonNode response = serverClient.sendRequest(request);
+        assertEquals("OK", response.get("result").asText());
+
 
         String request1 = "{" +
                 " \"robot\": \"ROB1\"," +
@@ -119,12 +119,41 @@ public class LaunchRobotTests {
     }
 
 
-    /*
-    * TODO: Robot with same name is already in the world
-    *
+    /**
     * Given the robot named "HAL" is already in the world
-    * When i try to launch another robot with the same name "HAL"
+    * When I try to launch another robot with the same name "HAL"
     * Then I should get an "ERROR" response
     * And the message "Too many of you in this world"
-    *  */
+    */
+    @Test
+    void duplicateRobotNameShouldFail(){
+        // Given that I am connected to a running Robot Worlds server
+        assertTrue(serverClient.isConnected());
+
+        // Launch the first robot "HAL"
+        String request = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode firstLaunch = serverClient.sendRequest(request);
+        assertEquals("OK", firstLaunch.get("result").asText());
+
+        // When I try to launch another robot with the same name "HAL"
+        String duplicateRequest = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode duplicateResponse = serverClient.sendRequest(duplicateRequest);
+
+        // Then I should get an error response
+        assertNotNull(duplicateResponse.get("result"));
+        assertEquals("ERROR", duplicateResponse.get("result").asText());
+
+        // And the message should be "Too many of you in this world"
+        assertNotNull(duplicateResponse.get("data"));
+        assertEquals("Too many of you in this world", duplicateResponse.get("data").get("message").asText());
+    }
 }
+
