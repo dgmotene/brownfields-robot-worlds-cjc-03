@@ -207,13 +207,11 @@ public class ServerCommandProcessor {
     }
 
     private String processForwardCommand(String robotName, JsonObject request) {
-        Command command = commandFactory.createForwardCommand(robot, steps);
-        return command.execute();
+        return processMovementCommand(robotName, request, "forward");
     }
 
     private String processBackCommand(String robotName, JsonObject request) {
-        Command command = commandFactory.createBackCommand(robot, steps);
-        return command.execute();
+        return processMovementCommand(robotName, request, "back");
     }
 
     private String processTurnCommand(String robotName, JsonObject request) {
