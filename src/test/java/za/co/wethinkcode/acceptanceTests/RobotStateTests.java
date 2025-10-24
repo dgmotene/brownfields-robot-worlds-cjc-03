@@ -10,11 +10,11 @@ import za.co.wethinkcode.client.connection.ClientConnection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** @Description
+/*@Description
  * As a player
- * I want to check the current state of the robot in the world
+ * I want to check the current state of the my robot in the world
  * So that I can monitor the position, direction, status
- */
+ * */
 public class RobotStateTests {
     private final static int DEFAULT_PORT = 5000;
     private final static String DEFAULT_IP = "localhost";
@@ -67,6 +67,7 @@ public class RobotStateTests {
         assertNotNull(stateResponse.get("state").get("status"));
 
     }
+
     
     @Test
     void robotNotInWorld() {
