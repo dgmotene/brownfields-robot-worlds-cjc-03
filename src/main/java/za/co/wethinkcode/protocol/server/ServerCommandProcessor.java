@@ -10,6 +10,9 @@ import za.co.wethinkcode.server.utils.PositionFinder;
 import za.co.wethinkcode.server.utils.VisionFinder;
 import za.co.wethinkcode.server.world.World;
 
+import java.util.Map;
+import java.util.function.BiFunction;
+
 /**
  * The ServerCommandProcessor class handles all incoming commands on the server side.
  * It processes messages from clients, interprets robot and world-related commands, and
@@ -70,29 +73,34 @@ public class ServerCommandProcessor {
         return associatedRobotName;
     }
 
-    private String processRobotCommand(JsonObject request) {
-        Robot robot = world.getRobotByName(request.get("robot").getAsString());
+    private final Map<String, BiFunction<String, JsonObject, String>> commandHandlers = Map.ofEntries(
+            Map.entry("launch", this::processLaunchCommand),
+            Map.entry("look", (name, req) -> processLookCommand(name)),
+            Map.entry("state", (name, req) -> processStateCommand(name)),
+            Map.entry("forward", this::processForwardCommand),
+            Map.entry("back", this::processBackCommand),
+            Map.entry("turn", this::processTurnCommand),
+            Map.entry("fire", (name, req) -> processFireCommand(name)),
+            Map.entry("reload", (name, req) -> processReloadCommand(name)),
+            Map.entry("repair", (name, req) -> processRepairCommand(name))
+    );
 
+    private String processRobotCommand(JsonObject request) {
+        String robotName = request.get("robot").getAsString();
+        Robot robot = world.getRobotByName(robotName);
 
         if (robot != null && robot.getStatus() == Robot.Status.DEAD) {
             return createErrorResponse("Robot is DEAD and cannot execute commands");
         }
 
         String command = request.get("command").getAsString();
-        String robotName = request.get("robot").getAsString();
 
-        return switch (command) {
-            case "launch" -> processLaunchCommand(robotName, request);
-            case "look" -> processLookCommand(robotName);
-            case "state" -> processStateCommand(robotName);
-            case "forward" -> processForwardCommand(robotName, request);
-            case "back" -> processBackCommand(robotName, request);
-            case "turn" -> processTurnCommand(robotName, request);
-            case "fire" -> processFireCommand(robotName);
-            case "reload" -> processReloadCommand(robotName);
-            case "repair" -> processRepairCommand(robotName);
-            default -> createErrorResponse("Unsupported command: " + command);
-        };
+        BiFunction<String, JsonObject, String> handler = commandHandlers.get(command);
+        if (handler == null) {
+            return createErrorResponse("Unsupported command: " + command);
+        }
+
+        return handler.apply(robotName, request);
     }
 
     private String processLaunchCommand(String robotName, JsonObject request) {
