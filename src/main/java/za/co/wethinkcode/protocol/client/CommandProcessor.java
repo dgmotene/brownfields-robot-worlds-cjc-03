@@ -65,7 +65,9 @@ public class CommandProcessor {
         return handler.apply(parts);
     }
 
-    private final Map<String, Function<String, Function<String[], String>> commandHandlersMap = Map.of(
+
+
+    private final Map<String, Function<String[], String>> commandHandlersMap = Map.of(
             "launch", this::processLaunchCommand,
             "look", this::processLookCommand,
             "state", this::processStateCommand,
@@ -76,6 +78,39 @@ public class CommandProcessor {
             "reload", this::processReloadCommand,
             "repair", this::processRepairCommand
     );
+
+    private String createCommand(String commandName, String[] parts, int expectedMinArgs, boolean hasNumericArg) {
+        if (parts.length < expectedMinArgs) {
+            return createErrorResponse(commandName + " requires more arguments");
+        }
+
+        String name = parts[1];
+        if (!name.equalsIgnoreCase(robotName)) {
+            return createErrorResponse("Invalid robot name. You must use: " + robotName);
+        }
+
+        JsonObject command = new JsonObject();
+        command.addProperty("command", commandName);
+        command.addProperty("robot", name);
+
+        JsonArray args = new JsonArray();
+        if (hasNumericArg) {
+            int value = 1;
+            if (parts.length > 2) {
+                try {
+                    value = Integer.parseInt(parts[2]);
+                } catch (NumberFormatException e) {
+                    return createErrorResponse("Argument must be a number");
+                }
+            }
+            args.add(value);
+        } else if (parts.length > 2) {
+            args.add(parts[2].toLowerCase());
+        }
+
+        command.add("arguments", args);
+        return gson.toJson(command);
+    }
 
     private String processLaunchCommand(String[] parts) {
         if (parts.length != 3) {
@@ -105,179 +140,40 @@ public class CommandProcessor {
     }
 
     private String processLookCommand(String[] parts) {
-        if (parts.length < 2) {
-            return createErrorResponse("Look requires robot name");
-        }
-
-        String name = parts[1];
-        if (!name.equalsIgnoreCase(robotName)) {
-            return createErrorResponse("Invalid robot name. You must use: " + robotName);
-        }
-
-        JsonObject jsonCommand = new JsonObject();
-        jsonCommand.addProperty("command", "look");
-        jsonCommand.addProperty("robot", name);
-        jsonCommand.add("arguments", new JsonArray());
-
-        return gson.toJson(jsonCommand);
+        return createCommand("look", parts, 2, false);
     }
 
     private String processStateCommand(String[] parts) {
-        if (parts.length < 2) {
-            return createErrorResponse("State requires robot name");
-        }
-
-        String name = parts[1];
-        if (!name.equalsIgnoreCase(robotName)) {
-            return createErrorResponse("Invalid robot name. You must use: " + robotName);
-        }
-
-        JsonObject jsonCommand = new JsonObject();
-        jsonCommand.addProperty("command", "state");
-        jsonCommand.addProperty("robot", name);
-        jsonCommand.add("arguments", new JsonArray());
-
-        return gson.toJson(jsonCommand);
+        return createCommand("state", parts, 2, false);
     }
 
     private String processForwardCommand(String[] parts) {
-        if (parts.length < 2) {
-            return createErrorResponse("Forward requires robot name");
-        }
-
-        String name = parts[1];
-        if (!name.equalsIgnoreCase(robotName)) {
-            return createErrorResponse("Invalid robot name. You must use: " + robotName);
-        }
-
-        JsonObject command = new JsonObject();
-        command.addProperty("command", "forward");
-        command.addProperty("robot", name);
-
-        JsonArray args = new JsonArray();
-        if (parts.length > 2) {
-            try {
-                int steps = Integer.parseInt(parts[2]);
-                args.add(steps);
-            } catch (NumberFormatException e) {
-                return createErrorResponse("Steps must be a number");
-            }
-        } else {
-            args.add(1);
-        }
-        command.add("arguments", args);
-
-        return gson.toJson(command);
+        return createCommand("forward", parts, 2, true);
     }
 
     private String processBackCommand(String[] parts) {
-        if (parts.length < 2) {
-            return createErrorResponse("Back requires robot name");
-        }
-
-        String name = parts[1];
-        if (!name.equalsIgnoreCase(robotName)) {
-            return createErrorResponse("Invalid robot name. You must use: " + robotName);
-        }
-
-        JsonObject command = new JsonObject();
-        command.addProperty("command", "back");
-        command.addProperty("robot", name);
-
-        JsonArray args = new JsonArray();
-        if (parts.length > 2) {
-            try {
-                int steps = Integer.parseInt(parts[2]);
-                args.add(steps);
-            } catch (NumberFormatException e) {
-                return createErrorResponse("Steps must be a number");
-            }
-        } else {
-            args.add(1);
-        }
-        command.add("arguments", args);
-
-        return gson.toJson(command);
+        return createCommand("back", parts, 2, true);
     }
 
     private String processTurnCommand(String[] parts) {
-        if (parts.length < 3) {
-            return createErrorResponse("Turn requires robot name and direction");
+        // Special handling because turn requires left/right
+        if (parts.length < 3) return createErrorResponse("Turn requires direction");
+        if (!parts[2].equalsIgnoreCase("left") && !parts[2].equalsIgnoreCase("right")) {
+            return createErrorResponse("Direction must be left or right");
         }
-
-        String name = parts[1];
-        if (!name.equalsIgnoreCase(robotName)) {
-            return createErrorResponse("Invalid robot name. You must use: " + robotName);
-        }
-
-        String direction = parts[2].toLowerCase();
-        if (!direction.equals("left") && !direction.equals("right")) {
-            return createErrorResponse("Direction must be 'left' or 'right'");
-        }
-
-        JsonObject command = new JsonObject();
-        command.addProperty("command", "turn");
-        command.addProperty("robot", name);
-
-        JsonArray args = new JsonArray();
-        args.add(direction);
-        command.add("arguments", args);
-
-        return gson.toJson(command);
+        return createCommand("turn", parts, 3, false);
     }
 
     private String processFireCommand(String[] parts) {
-        if (parts.length < 2) {
-            return createErrorResponse("Fire requires robot name");
-        }
-
-        String name = parts[1];
-        if (!name.equalsIgnoreCase(robotName)) {
-            return createErrorResponse("Invalid robot name. You must use: " + robotName);
-        }
-
-        JsonObject command = new JsonObject();
-        command.addProperty("command", "fire");
-        command.addProperty("robot", name);
-        command.add("arguments", new JsonArray());
-
-        return gson.toJson(command);
+        return createCommand("fire", parts, 2, false);
     }
 
     private String processReloadCommand(String[] parts) {
-        if (parts.length < 2) {
-            return createErrorResponse("Reload requires robot name");
-        }
-
-        String name = parts[1];
-        if (!name.equalsIgnoreCase(robotName)) {
-            return createErrorResponse("Invalid robot name. You must use: " + robotName);
-        }
-
-        JsonObject command = new JsonObject();
-        command.addProperty("command", "reload");
-        command.addProperty("robot", name);
-        command.add("arguments", new JsonArray());
-
-        return gson.toJson(command);
+        return createCommand("reload", parts, 2, false);
     }
 
     private String processRepairCommand(String[] parts) {
-        if (parts.length < 2) {
-            return createErrorResponse("Repair requires robot name");
-        }
-
-        String name = parts[1];
-        if (!name.equalsIgnoreCase(robotName)) {
-            return createErrorResponse("Invalid robot name. You must use: " + robotName);
-        }
-
-        JsonObject command = new JsonObject();
-        command.addProperty("command", "repair");
-        command.addProperty("robot", name);
-        command.add("arguments", new JsonArray());
-
-        return gson.toJson(command);
+        return createCommand("repair", parts, 2, false);
     }
 
     private String createErrorResponse(String message) {
