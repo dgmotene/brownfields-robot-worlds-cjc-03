@@ -51,12 +51,13 @@ class ShieldSystemTests {
         JsonArray args = cmd.getAsJsonArray("arguments");
     }
 
-
     @Test
     void serverAcceptsValidShields() {
         JsonObject request = createLaunchRequest("testBot", 3, 10);
+        System.out.println("Request: " + request.toString()); // Debug log
         String response = serverCmdProcessor.processMessage(request.toString());
-        assertTrue(response.contains("\"result\":\"OK\""));
+        System.out.println("Response: " + response); // Debug log
+        assertTrue(response.contains("\"result\":\"OK\""), "Expected OK result, but got: " + response);
     }
 
     // --- WORLD CONFIG TESTS ---
@@ -92,8 +93,8 @@ class ShieldSystemTests {
         String response = fire.execute();
 
         // Debug output
-       // System.out.println("Fire response: " + response);
-       // System.out.println("Target shields after: " + target.getShields());
+        // System.out.println("Fire response: " + response);
+        // System.out.println("Target shields after: " + target.getShields());
 
         assertTrue(response.contains("Hit"), "Should register hit");
         assertEquals(2, target.getShields(), "Shields should decrease by 1");

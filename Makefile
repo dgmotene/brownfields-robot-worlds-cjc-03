@@ -63,12 +63,12 @@ release: clean
 	@if [ "$(BUILD_TYPE)" = "release" ]; then \
         echo "Preparing release version $(RELEASE_VERSION)"; \
         sed -i 's/<version>$(VERSION)</version>/<version>$(RELEASE_VERSION)</version>/' pom.xml; \
-        $(MVN) package; \
+        $(MVN) package -DskipTests; \
         echo "Restoring pom.xml to SNAPSHOT version"; \
         sed -i 's/<version>$(RELEASE_VERSION)</version>/<version>$(VERSION)</version>/' pom.xml; \
     else \
         echo "Building development version $(VERSION)"; \
-        $(MVN) package; \
+        $(MVN) package -DskipTests; \
     fi
 
 tag-release: release

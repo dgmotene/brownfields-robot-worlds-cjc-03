@@ -61,10 +61,16 @@ public class RobotLookTests {
         assertNotNull(lookResponse.get("result"));
         assertEquals("OK", lookResponse.get("result").asText());
 
-        //and the "Obstacles" list and the data should be empty
+        //and the "Obstacles" list and the data should contain only edges of the world and their directions
         assertNotNull(lookResponse.get("data").get("objects"));
         assertTrue(lookResponse.get("data").get("objects").isArray());
         assertEquals(4, lookResponse.get("data").get("objects").size());
+        assertEquals("EDGE",lookResponse.get("data").get("objects").get(0).get("type").asText());
+        assertEquals("EDGE",lookResponse.get("data").get("objects").get(1).get("type").asText());
+        assertEquals("EDGE",lookResponse.get("data").get("objects").get(2).get("type").asText());
+        assertEquals("EDGE",lookResponse.get("data").get("objects").get(3).get("type").asText());
+        
+        
     }
 
 }

@@ -61,10 +61,9 @@ public class RobotStateTests {
         assertNotNull(stateResponse.get("state"));
         assertEquals(0, stateResponse.get("state").get("position").get(0).asInt());
         assertEquals(0, stateResponse.get("state").get("position").get(1).asInt());
-        assertNotNull(stateResponse.get("state").get("direction"));
-        assertNotNull(stateResponse.get("state").get("shields"));
-        assertNotNull(stateResponse.get("state").get("shots"));
-        assertNotNull(stateResponse.get("state").get("status"));
+        assertEquals(0, stateResponse.get("state").get("shots").asInt());
+        assertEquals(0, stateResponse.get("state").get("shields").asInt());
+        assertEquals("NORTH", stateResponse.get("state").get("direction").asText());
 
     }
 
