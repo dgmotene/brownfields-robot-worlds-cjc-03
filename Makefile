@@ -1,18 +1,3 @@
-#The Makefile must be able to do the following:
-# 1. Compile your code
-# 2. Run all tests against the reference server
-# 3. Run all tests against your own server
-# 4. Version your software for release
-# a. It must be able to distinguish between a release build and a development build. For a
-# release build it must remove the SNAPSHOT part of the version string in the pom.xml file
-# before doing the build. You can use Makefile variables and command line parameters to
-# specify whether this is for development or release, or you can use different make tasks, or
-# both. You can also use different bash scripts too. The choice is yours.
-# 5. Package the software for release.
-# 6. Tag the version number on git as release-x.y.z for software that has been successfully
-# built for release. Remember that a successful build is one that has passed all acceptance tests
-# for this iteration running against the reference server and your own server.
-
 MVN = mvn
 MAIN = za.co.wethinkcode.server.RobotWorldServer
 TARGET = target/*.jar
@@ -23,7 +8,7 @@ BUILD_TYPE ?= dev
 
 .PHONY: all clean compile test run run-reference-server run-robot-world-server package release tag-release
 
-all: 
+all:
 	clean compile test
 
 clean:
@@ -55,12 +40,14 @@ run-reference-server:
 
 run-robot-world-server:
 	@echo "Running RobotWorldServer"
-	$(MVN) package
-	chmod +x run-robot-worlds-server.sh
-	./run-robot-worlds-server.sh
+	$(MVN) clean
+	$(MVN) compile
+	$(MVN) package -DskipTests
+	chmod +x run-robot-world-server.sh
+	./run-robot-world-server.sh
 	@if [ -f /tmp/robot-world-server.pid ]; then \
         SERVER_PID=$$(cat /tmp/robot-world-server.pid); \
-        $(MVN) test || { kill $$SERVER_PID; rm -f /tmp/robot-world-server.pid; exit 1; }; \
+        $(MVN) test || { kill $$SERVER_PID; \ rm -f /tmp/robot-world-server.pid; exit 1; }; \
         kill $$SERVER_PID; \
         rm -f /tmp/robot-world-server.pid; \
         echo "RobotWorldServer stopped"; \
