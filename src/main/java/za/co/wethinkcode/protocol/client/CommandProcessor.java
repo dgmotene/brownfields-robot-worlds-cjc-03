@@ -5,6 +5,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import za.co.wethinkcode.client.Play;
 
+import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
 /**
  * Parses and validates client string commands and converts them to JSON
  * commands to be sent to the server.
@@ -53,19 +57,25 @@ public class CommandProcessor {
 
         String command = parts[0].toLowerCase();
 
-        return switch (command) {
-            case "launch" -> processLaunchCommand(parts);
-            case "look" -> processLookCommand(parts);
-            case "state" -> processStateCommand(parts);
-            case "forward" -> processForwardCommand(parts);
-            case "back" -> processBackCommand(parts);
-            case "turn" -> processTurnCommand(parts);
-            case "fire" -> processFireCommand(parts);
-            case "reload" -> processReloadCommand(parts);
-            case "repair" -> processRepairCommand(parts);
-            default -> createErrorResponse("Unknown command");
-        };
+        Function<String[], String> handler = commandHandlersMap.get(command);
+        if (handler == null) {
+            return createErrorResponse("Unknown command");
+        }
+
+        return handler.apply(parts);
     }
+
+    private final Map<String, Function<String, Function<String[], String>> commandHandlersMap = Map.of(
+            "launch", this::processLaunchCommand,
+            "look", this::processLookCommand,
+            "state", this::processStateCommand,
+            "forward", this::processForwardCommand,
+            "back", this::processBackCommand,
+            "turn", this::processTurnCommand,
+            "fire", this::processFireCommand,
+            "reload", this::processReloadCommand,
+            "repair", this::processRepairCommand
+    );
 
     private String processLaunchCommand(String[] parts) {
         if (parts.length != 3) {
