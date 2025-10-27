@@ -5,7 +5,9 @@ import za.co.wethinkcode.server.model.Position;
 import za.co.wethinkcode.server.model.Robot;
 
 import java.util.*;
+import java.util.stream.IntStream;
 
+import za.co.wethinkcode.server.utils.Area;
 import za.co.wethinkcode.server.world.obstacles.Lake;
 import za.co.wethinkcode.server.world.obstacles.Mountain;
 import za.co.wethinkcode.server.world.obstacles.Obstacle;
@@ -71,37 +73,50 @@ public class World {
             int y = random.nextInt(height);
             int sizeX = 1 + random.nextInt(3);
             int sizeY = 1 + random.nextInt(3);
+            Area area = new Area(x, y, sizeX, sizeY);
+
 
             // Check if obstacle fits within bounds
             if (x + sizeX > width || y + sizeY > height) continue;
+            if (!isAreaAvailable(area, occupied)) continue;
 
-            // Check if positions are available
-            boolean available = true;
-            for (int dx = 0; dx < sizeX; dx++) {
-                for (int dy = 0; dy < sizeY; dy++) {
-                    if (occupied.contains(new Position(x + dx, y + dy))) {
-                        available = false;
-                        break;
-                    }
-                }
-                if (!available) break;
-            }
+            markOccupied(area, occupied);
 
-            if (available) {
-                // Mark positions as occupied
-                for (int dx = 0; dx < sizeX; dx++) {
-                    for (int dy = 0; dy < sizeY; dy++) {
-                        occupied.add(new Position(x + dx, y + dy));
-                    }
-                }
-                switch (type) {
-                    case "mountain": return new Mountain(x, y, sizeX, sizeY);
-                    case "lake": return new Lake(x, y, sizeX, sizeY);
-                    case "pit": return new Pit(x, y, sizeX, sizeY);
-                }
-            }
+            return switch (type) {
+              case "mountain" -> new Mountain(x, y, sizeX, sizeY);
+              case "lake" -> new Lake(x, y, sizeX, sizeY);
+              case "pit" -> new Pit(x, y, sizeX, sizeY);
+              default -> null;
+            };
         }
         return null;
+    }
+
+    /**
+     * Checks if all positions within the given area are available (not occupied).
+     *
+     * @param area     the rectangular area to check
+     * @param occupied the set of positions that are already occupied
+     * @return true if all positions in the area are free, false otherwise
+     * */
+    private boolean isAreaAvailable(Area area, Set<Position> occupied) {
+        return IntStream.range(0, area.getSizeX())
+                .noneMatch(dx -> IntStream.range(0, area.getSizeY())
+                        .anyMatch(dy -> occupied.contains(new Position(area.getX() + dx, area.getY() + dy)))
+                );
+    }
+
+    /**
+     * Marks all positions within the given area as occupied by adding them to the set.
+     *
+     * @param area     the rectangular area to mark
+     * @param occupied the set of positions that are already occupied
+     */
+    private void markOccupied(Area area, Set<Position> occupied) {
+        IntStream.range(0, area.getSizeX())
+                .forEach(dx -> IntStream.range(0, area.getSizeY())
+                        .forEach(dy -> occupied.add(new Position(area.getX() + dx, area.getY() + dy)))
+                );
     }
 
     /**
