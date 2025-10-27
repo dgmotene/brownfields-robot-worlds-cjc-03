@@ -50,6 +50,11 @@ public class CommandProcessor {
      */
 
     public String convertToJsonCommand(String input) {
+        String trimmed = input.trim();
+        if (trimmed.isEmpty()) {
+            return createErrorResponse("Empty command");
+        }
+
         String[] parts = input.trim().split(" ");
         if (parts.length < 1) {
             return createErrorResponse("Invalid command format");
