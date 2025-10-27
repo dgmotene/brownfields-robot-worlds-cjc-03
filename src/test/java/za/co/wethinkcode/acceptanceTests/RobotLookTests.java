@@ -66,4 +66,5 @@ public class RobotLookTests {
         assertTrue(lookResponse.get("data").get("objects").isArray());
         assertEquals(4, lookResponse.get("data").get("objects").size());
     }
+
 }
