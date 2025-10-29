@@ -6,6 +6,8 @@ import za.co.wethinkcode.server.model.Robot;
 
 import java.util.*;
 import java.util.stream.IntStream;
+import java.util.function.BiPredicate;
+import java.util.Map;
 
 import za.co.wethinkcode.server.utils.Area;
 import za.co.wethinkcode.server.world.obstacles.Lake;
@@ -169,19 +171,27 @@ public class World {
         int dx = obstacle.getX() - robotPos.getX();
         int dy = obstacle.getY() - robotPos.getY();
 
-        // Calculate Manhattan distance
-        int distance = Math.abs(dx) + Math.abs(dy);
-        if (distance > visibilityRange) return false;
-
-        // Check if in field of view (simplified)
-        switch (facing) {
-            case NORTH: return dy >= 0 && Math.abs(dx) <= dy;
-            case EAST: return dx >= 0 && Math.abs(dy) <= dx;
-            case SOUTH: return dy <= 0 && Math.abs(dx) <= -dy;
-            case WEST: return dx <= 0 && Math.abs(dy) <= -dx;
-            default: return false;
-        }
+        if (!isWithinRange(dx, dy)) return false;
+        return isInFieldOfView(dx, dy, facing);
     }
+
+    private boolean isWithinRange(int dx, int dy) {
+        int distance = Math.abs(dx) + Math.abs(dy);
+        return distance <= visibilityRange;
+    }
+
+    private static final Map<Direction, BiPredicate<Integer, Integer>> visibilityRules = Map.of(
+            Direction.NORTH, (dx, dy) -> dy >= 0 && Math.abs(dx) <= dy,
+            Direction.EAST,  (dx, dy) -> dx >= 0 && Math.abs(dy) <= dx,
+            Direction.SOUTH, (dx, dy) -> dy <= 0 && Math.abs(dx) <= -dy,
+            Direction.WEST,  (dx, dy) -> dx <= 0 && Math.abs(dy) <= -dx
+    );
+
+    private boolean isInFieldOfView(int dx, int dy, Direction facing) {
+        return visibilityRules.getOrDefault(facing, (a, b) -> false).test(dx, dy);
+    }
+
+
 
     /**
      * Adds a robot to the world.
