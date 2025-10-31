@@ -1,4 +1,4 @@
-package za.co.wethinkcode.client;
+package za.co.wethinkcode.unitTests.client;
 
 import org.junit.jupiter.api.*;
 import za.co.wethinkcode.client.connection.ClientConnection;

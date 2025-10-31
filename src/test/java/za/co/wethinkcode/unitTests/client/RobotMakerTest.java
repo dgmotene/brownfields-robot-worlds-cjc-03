@@ -1,4 +1,4 @@
-package za.co.wethinkcode.client;
+package za.co.wethinkcode.unitTests.client;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package za.co.wethinkcode.protocol;
+package za.co.wethinkcode.unitTests.protocol;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;

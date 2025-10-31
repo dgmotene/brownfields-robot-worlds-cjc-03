@@ -1,66 +1,68 @@
-package za.co.wethinkcode.client;
+package za.co.wethinkcode.unitTests.client;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import za.co.wethinkcode.server.world.WorldConfig;
-import za.co.wethinkcode.client.commands.TurnRightCommand;
+import za.co.wethinkcode.client.commands.TurnLeftCommand;
 import za.co.wethinkcode.server.model.Robot;
 import za.co.wethinkcode.server.model.Direction;
 import za.co.wethinkcode.server.model.Position;
 import za.co.wethinkcode.server.world.World;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-class TurnRightCommandTest {
+class TurnLeftCommandTest {
     private World world;
     private Robot robot;
-    private TurnRightCommand command;
+    private TurnLeftCommand command;
 
     @BeforeEach
     void setUp() {
+        //WorldConfig conf = new WorldConfig();
         world = new World(new WorldConfig());
         robot = new Robot("testBot", new Position(0, 0));
-        command = new TurnRightCommand(world, robot);
+        command = new TurnLeftCommand(world, robot);
     }
 
     @Test
-    void getNameShouldReturnRight() {
-        assertEquals("right", command.getName());
+    void getNameShouldReturnLeft() {
+        assertEquals("left", command.getName());
     }
 
     @Test
-    void displayShouldReturnTurnedRight() {
-        assertEquals("Turned right", command.display());
+    void displayShouldReturnTurnedLeft() {
+        assertEquals("Turned left", command.display());
     }
 
     @Test
-    void executeShouldTurnNorthToEast() {
+    void executeShouldTurnNorthToWest() {
         robot.setDirection(Direction.NORTH);
-        String response = command.execute();
-        assertEquals(Direction.EAST, robot.getDirection());
-        verifyResponse(response, Direction.EAST);
-    }
-
-    @Test
-    void executeShouldTurnEastToSouth() {
-        robot.setDirection(Direction.EAST);
-        String response = command.execute();
-        assertEquals(Direction.SOUTH, robot.getDirection());
-        verifyResponse(response, Direction.SOUTH);
-    }
-
-    @Test
-    void executeShouldTurnSouthToWest() {
-        robot.setDirection(Direction.SOUTH);
         String response = command.execute();
         assertEquals(Direction.WEST, robot.getDirection());
         verifyResponse(response, Direction.WEST);
     }
 
     @Test
-    void executeShouldTurnWestToNorth() {
+    void executeShouldTurnWestToSouth() {
         robot.setDirection(Direction.WEST);
+        String response = command.execute();
+        assertEquals(Direction.SOUTH, robot.getDirection());
+        verifyResponse(response, Direction.SOUTH);
+    }
+
+    @Test
+    void executeShouldTurnSouthToEast() {
+        robot.setDirection(Direction.SOUTH);
+        String response = command.execute();
+        assertEquals(Direction.EAST, robot.getDirection());
+        verifyResponse(response, Direction.EAST);
+    }
+
+    @Test
+    void executeShouldTurnEastToNorth() {
+        robot.setDirection(Direction.EAST);
         String response = command.execute();
         assertEquals(Direction.NORTH, robot.getDirection());
         verifyResponse(response, Direction.NORTH);

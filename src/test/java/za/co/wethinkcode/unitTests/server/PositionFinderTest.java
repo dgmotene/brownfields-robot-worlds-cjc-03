@@ -1,4 +1,4 @@
-package za.co.wethinkcode.server;
+package za.co.wethinkcode.unitTests.server;
 
 import org.junit.jupiter.api.Test;
 import za.co.wethinkcode.server.utils.PositionFinder;

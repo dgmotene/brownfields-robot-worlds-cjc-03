@@ -1,4 +1,4 @@
-package za.co.wethinkcode.client;
+package za.co.wethinkcode.unitTests.client;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;

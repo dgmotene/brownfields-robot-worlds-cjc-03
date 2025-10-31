@@ -1,4 +1,4 @@
-package za.co.wethinkcode.server;
+package za.co.wethinkcode.unitTests.server;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
