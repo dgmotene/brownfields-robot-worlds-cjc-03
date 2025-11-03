@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * So that I can monitor the position, direction, status
  * */
 public class RobotStateTests {
-    //    private static final String REFERENCE_JAR = "target/robot-world-0.0.2-jar-with-dependencies.jar";
+    // private static final String REFERENCE_JAR = "target/robot-world-0.0.2-jar-with-dependencies.jar";
     private static final String SERVER_JAR = System.getProperty(
             "server.jar",
             "target/robot-world-0.0.2-jar-with-dependencies.jar"
@@ -71,10 +71,22 @@ public class RobotStateTests {
     }
 
 
+    //  Stop server and disconnect client
     @AfterEach
-    void disconnectFromServer(){
-        serverClient.disconnect();
+    void stopServerAndDisconnect() {
+        if (serverClient != null) {
+            serverClient.disconnect();
+        }
+        if (serverProcess != null && serverProcess.isAlive()) {
+            serverProcess.destroyForcibly();
+            try {
+                serverProcess.waitFor(2, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
+
 
 
     @Test
