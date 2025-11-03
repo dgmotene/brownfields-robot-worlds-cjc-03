@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import za.co.wethinkcode.client.Play;
 
 import java.util.Map;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
