@@ -7,7 +7,10 @@ import za.co.wethinkcode.server.world.WorldConfig;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Arrays;
 import java.util.Scanner;
+
+import picocli.CommandLine;
 
 /**
  * The RobotWorldServer class initializes the world with configuration settings
@@ -15,45 +18,58 @@ import java.util.Scanner;
  * It also optionally starts a console interface for server administration.
  */
 public class RobotWorldServer {
-    private static final int PORT = 5000;
 
-    /**
-     * Entry point of the server application.
-     * Loads world configuration, initializes the world,
-     * and starts both the network server and optionally the console.
-     *
-     * @param args Command-line arguments. If "nogui" is passed, the server console is not started.
-     */
     public static void main(String[] args) {
+        ServerConfig config = new ServerConfig();
+        CommandLine cmd = new CommandLine(config);
+        cmd.parseArgs(args);
+
         try {
-            WorldConfig config = new WorldConfig("config.properties");
+            WorldConfig worldConfig = new WorldConfig("config.properties");
+            worldConfig.setWorldSize(config.worldSize);
 
-            World world = new World(config);//
+            // Safely parse obstacle argument
+            if (!"none".equals(config.obstacle)) {
+                try {
+                    String[] obstacleCoords = config.obstacle.split(",");
+                    if (obstacleCoords.length == 2) {
+                        worldConfig.addObstacle(
+                                Integer.parseInt(obstacleCoords[0]),
+                                Integer.parseInt(obstacleCoords[1])
+                        );
+                    } else {
+                        System.err.println("Invalid obstacle format. Use x,y or 'none'.");
+                    }
+                } catch (NumberFormatException e) {
+                    System.err.println("Invalid obstacle coordinates. Must be integers.");
+                }
+            }
 
+            World world = new World(worldConfig);
 
-            // Start server thread
             Thread serverThread = new Thread(() -> {
                 try {
-                    startServer(world);
+                    startServer(world, config.port);
                 } catch (IOException e) {
                     System.err.println("Server error: " + e.getMessage());
                 }
             });
             serverThread.start();
 
-            // Start console if not running in "both" mode
-            if (args.length == 0 || !args[0].equals("nogui")) {
+            // Launch console unless explicitly told not to
+            if (!Arrays.asList(args).contains("nogui")) {
                 new ServerConsole(new Scanner(System.in), world).start();
             }
+
         } catch (Exception e) {
             System.err.println("Server error: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
-    private static void startServer(World world) throws IOException {
-        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
-            System.out.println("Robot World Server running on port " + PORT);
+    private static void startServer(World world, int port) throws IOException {
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
+            System.out.println("Robot World Server running on port " + port);
 
             while (true) {
                 try {

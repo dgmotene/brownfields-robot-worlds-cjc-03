@@ -1,8 +1,10 @@
 package za.co.wethinkcode.server.world;
 
-import  java.util.Properties;
+import java.util.Properties;
 import java.io.InputStream;
 import java.io.IOException;
+import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Loads and manages configuration properties for the game world.
@@ -11,6 +13,7 @@ import java.io.IOException;
 public class WorldConfig {
     public Properties properties;
     private boolean usingDefaults;
+    private final List<String> obstacles = new ArrayList<>();
 
     /**
      * Constructs a WorldConfig using the provided Properties object.
@@ -43,7 +46,7 @@ public class WorldConfig {
             usingDefaults = false;
 
         } catch (IOException e) {
-            //if reading from config file fails use the default configurations
+            // if reading from config file fails use the default configurations
             System.out.println("Could not load configuration file: " + filename);
             System.out.println("Reason: " + e.getMessage());
             setDefaults();
@@ -58,26 +61,40 @@ public class WorldConfig {
             }
         }
     }
+
     /**
      * Constructs a WorldConfig using default property values.
      */
     public WorldConfig() {
-    properties = new Properties();
-    setDefaults();
-    usingDefaults = true;
+        properties = new Properties();
+        setDefaults();
+        usingDefaults = true;
     }
 
     private void setDefaults() {
-        properties.setProperty("WORLD_WIDTH","100");
-        properties.setProperty("WORLD_HEIGHT","100");
-        properties.setProperty("NUM_PITS","3");
-        properties.setProperty("NUM_LAKES","3");
-        properties.setProperty("NUM_MOUNTAINS","3");
-        properties.setProperty("VISIBILITY_RANGE","10");
-        properties.setProperty("MAX_SHIELD_STRENGTH","5");
-        properties.setProperty("REPAIR_TIME","5");
-        properties.setProperty("RELOAD_TIME","5");
+        properties.setProperty("WORLD_WIDTH", "100");
+        properties.setProperty("WORLD_HEIGHT", "100");
+        properties.setProperty("NUM_PITS", "3");
+        properties.setProperty("NUM_LAKES", "3");
+        properties.setProperty("NUM_MOUNTAINS", "3");
+        properties.setProperty("VISIBILITY_RANGE", "10");
+        properties.setProperty("MAX_SHIELD_STRENGTH", "5");
+        properties.setProperty("REPAIR_TIME", "5");
+        properties.setProperty("RELOAD_TIME", "5");
         properties.setProperty("MAX_SHOTS", "10");
+    }
+
+    public void setWorldSize(int size) {
+        properties.setProperty("WORLD_WIDTH", String.valueOf(size));
+        properties.setProperty("WORLD_HEIGHT", String.valueOf(size));
+    }
+
+    public void addObstacle(int x, int y) {
+        obstacles.add(x + "," + y);
+    }
+
+    public List<String> getObstacles() {
+        return new ArrayList<>(obstacles);
     }
 
     /**
@@ -92,6 +109,7 @@ public class WorldConfig {
     public int getHeight() {
         return Integer.parseInt(properties.getProperty("WORLD_HEIGHT"));
     }
+
     public int getVisibilityRange() {
         return Integer.parseInt(properties.getProperty("VISIBILITY_RANGE"));
     }
@@ -100,11 +118,12 @@ public class WorldConfig {
         return Integer.parseInt(properties.getProperty("NUM_PITS"));
 
     }
+
     public int getNumLakes() {
         return Integer.parseInt(properties.getProperty("NUM_LAKES"));
     }
-    public int getNumMountains()
-    {
+
+    public int getNumMountains() {
         return Integer.parseInt(properties.getProperty("NUM_MOUNTAINS"));
     }
 
@@ -119,11 +138,12 @@ public class WorldConfig {
     public int getRepairTime() {
         return Integer.parseInt(properties.getProperty("REPAIR_TIME"));
     }
+
     public int getReloadTime() {
         return Integer.parseInt(properties.getProperty("RELOAD_TIME"));
     }
+
     public int getMaxShots() {
         return Integer.parseInt(properties.getProperty("MAX_SHOTS"));
     }
-
 }

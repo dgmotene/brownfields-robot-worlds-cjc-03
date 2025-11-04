@@ -18,8 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * So that I can break the record for the most robot kills
  */
 public class LaunchRobotTests {
-    // private static final String REFERENCE_JAR = "target/robot-world-0.0.2-jar-with-dependencies.jar";
-    private static final String SERVER_JAR = System.getProperty(
+        private static final String SERVER_JAR = System.getProperty(
             "server.jar",
             "target/robot-world-0.0.2-jar-with-dependencies.jar"
     );

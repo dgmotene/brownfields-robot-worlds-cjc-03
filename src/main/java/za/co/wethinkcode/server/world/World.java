@@ -6,8 +6,8 @@ import za.co.wethinkcode.server.model.Robot;
 
 import java.util.*;
 import java.util.stream.IntStream;
-import java.util.function.BiPredicate;
-import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
 
 import za.co.wethinkcode.server.utils.Area;
 import za.co.wethinkcode.server.world.obstacles.Lake;
@@ -17,7 +17,8 @@ import za.co.wethinkcode.server.world.obstacles.Pit;
 
 /**
  * Represents the game world with a fixed size, obstacles, and robots.
- * Manages world boundaries, obstacle generation, robot tracking, and visibility.
+ * Manages world boundaries, obstacle generation, robot tracking, and
+ * visibility.
  */
 public class World {
     private final int width;
@@ -42,11 +43,18 @@ public class World {
         this.repairTime = worldConfig.getRepairTime();
         this.maxShots = worldConfig.getMaxShots();
 
-
         generateObstacles(worldConfig.getNumMountains(), worldConfig.getNumLakes(), worldConfig.getNumPits());
+
+        // Add obstacles from WorldConfig
+        for (String obstacle : worldConfig.getObstacles()) {
+            String[] coords = obstacle.split(",");
+            int x = Integer.parseInt(coords[0]);
+            int y = Integer.parseInt(coords[1]);
+            obstacles.add(new Lake(x, y, 1, 1)); // Default to Mountain for simplicity
+        }
     }
 
-    private void generateObstacles(int mountains, int lakes, int pits) {//generates each obs
+    private void generateObstacles(int mountains, int lakes, int pits) {// generates each obs
         Set<Position> occupiedPositions = new HashSet<>();
 
         // Generate mountains
@@ -77,18 +85,19 @@ public class World {
             int sizeY = 1 + random.nextInt(3);
             Area area = new Area(x, y, sizeX, sizeY);
 
-
             // Check if obstacle fits within bounds
-            if (x + sizeX > width || y + sizeY > height) continue;
-            if (!isAreaAvailable(area, occupied)) continue;
+            if (x + sizeX > width || y + sizeY > height)
+                continue;
+            if (!isAreaAvailable(area, occupied))
+                continue;
 
             markOccupied(area, occupied);
 
             return switch (type) {
-              case "mountain" -> new Mountain(x, y, sizeX, sizeY);
-              case "lake" -> new Lake(x, y, sizeX, sizeY);
-              case "pit" -> new Pit(x, y, sizeX, sizeY);
-              default -> null;
+                case "mountain" -> new Mountain(x, y, sizeX, sizeY);
+                case "lake" -> new Lake(x, y, sizeX, sizeY);
+                case "pit" -> new Pit(x, y, sizeX, sizeY);
+                default -> null;
             };
         }
         return null;
@@ -100,16 +109,16 @@ public class World {
      * @param area     the rectangular area to check
      * @param occupied the set of positions that are already occupied
      * @return true if all positions in the area are free, false otherwise
-     * */
+     */
     private boolean isAreaAvailable(Area area, Set<Position> occupied) {
         return IntStream.range(0, area.getSizeX())
                 .noneMatch(dx -> IntStream.range(0, area.getSizeY())
-                        .anyMatch(dy -> occupied.contains(new Position(area.getX() + dx, area.getY() + dy)))
-                );
+                        .anyMatch(dy -> occupied.contains(new Position(area.getX() + dx, area.getY() + dy))));
     }
 
     /**
-     * Marks all positions within the given area as occupied by adding them to the set.
+     * Marks all positions within the given area as occupied by adding them to the
+     * set.
      *
      * @param area     the rectangular area to mark
      * @param occupied the set of positions that are already occupied
@@ -117,8 +126,7 @@ public class World {
     private void markOccupied(Area area, Set<Position> occupied) {
         IntStream.range(0, area.getSizeX())
                 .forEach(dx -> IntStream.range(0, area.getSizeY())
-                        .forEach(dy -> occupied.add(new Position(area.getX() + dx, area.getY() + dy)))
-                );
+                        .forEach(dy -> occupied.add(new Position(area.getX() + dx, area.getY() + dy))));
     }
 
     /**
@@ -130,8 +138,8 @@ public class World {
     public boolean isPositionValid(Position position) {
         int x = position.getX();
         int y = position.getY();
-        return x >= 0 && x < width &&   // 0 to width-1
-                y >= 0 && y < height;    // 0 to height-1
+        return x >= 0 && x < width && // 0 to width-1
+                y >= 0 && y < height; // 0 to height-1
     }
 
     /**
@@ -150,7 +158,8 @@ public class World {
     }
 
     /**
-     * Returns a list of obstacles visible to a given robot based on its position and direction.
+     * Returns a list of obstacles visible to a given robot based on its position
+     * and direction.
      *
      * @param robot The robot whose visibility is checked.
      * @return List of visible obstacles.
@@ -171,27 +180,36 @@ public class World {
         int dx = obstacle.getX() - robotPos.getX();
         int dy = obstacle.getY() - robotPos.getY();
 
-        if (!isWithinRange(dx, dy)) return false;
-        return isInFieldOfView(dx, dy, facing);
-    }
-
-    private boolean isWithinRange(int dx, int dy) {
+        // Calculate Manhattan distance
         int distance = Math.abs(dx) + Math.abs(dy);
-        return distance <= visibilityRange;
+        if (distance > visibilityRange)
+            return false;
+
+        // Check if in field of view (simplified)
+        return switch (facing) {
+            case NORTH -> isInNorthView(dx, dy);
+            case EAST -> isInEastView(dx, dy);
+            case SOUTH -> isInSouthView(dx, dy);
+            case WEST -> isInWestView(dx, dy);
+            default -> false;
+        };
     }
 
-    private static final Map<Direction, BiPredicate<Integer, Integer>> visibilityRules = Map.of(
-            Direction.NORTH, (dx, dy) -> dy >= 0 && Math.abs(dx) <= dy,
-            Direction.EAST,  (dx, dy) -> dx >= 0 && Math.abs(dy) <= dx,
-            Direction.SOUTH, (dx, dy) -> dy <= 0 && Math.abs(dx) <= -dy,
-            Direction.WEST,  (dx, dy) -> dx <= 0 && Math.abs(dy) <= -dx
-    );
-
-    private boolean isInFieldOfView(int dx, int dy, Direction facing) {
-        return visibilityRules.getOrDefault(facing, (a, b) -> false).test(dx, dy);
+    private boolean isInNorthView(int dx, int dy) {
+        return dy >= 0 && Math.abs(dx) <= dy;
     }
 
+    private boolean isInEastView(int dx, int dy) {
+        return dx >= 0 && Math.abs(dy) <= dx;
+    }
 
+    private boolean isInSouthView(int dx, int dy) {
+        return dy <= 0 && Math.abs(dx) <= -dy;
+    }
+
+    private boolean isInWestView(int dx, int dy) {
+        return dx <= 0 && Math.abs(dy) <= -dx;
+    }
 
     /**
      * Adds a robot to the world.
@@ -280,8 +298,6 @@ public class World {
         return maxShieldStrength;
     }
 
-
-
     public void addObstacle(Pit Pit) {
     }
 
@@ -317,5 +333,4 @@ public class World {
     public int getRepairTime() {
         return repairTime;
     }
-
 }
