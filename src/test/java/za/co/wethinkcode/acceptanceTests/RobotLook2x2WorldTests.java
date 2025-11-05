@@ -1,5 +1,6 @@
 package za.co.wethinkcode.acceptanceTests;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  *As a player
@@ -42,7 +43,8 @@ public class RobotLook2x2WorldTests {
         ProcessBuilder pb = new ProcessBuilder(
                 "java", "-jar", SERVER_JAR,
                 "-p", String.valueOf(port),
-                "-s", "2"
+                "-s", "2",
+                "-o", "0,1"
         );
         pb.redirectErrorStream(true);
         serverProcess = pb.start();
@@ -79,7 +81,6 @@ public class RobotLook2x2WorldTests {
         }
     }
 
-
     /**
     Given a world of size 2x2 and the world has an obstacle at coordinate [0,1] and I have successfully launched a robot into the world
     When I ask the robot to look,
@@ -87,7 +88,36 @@ public class RobotLook2x2WorldTests {
      */
     @Test
     void seeAnObstacle(){
+        assertTrue(serverClient.isConnected());
 
+        // Step 1: Launch the robot into the world
+        String launchRequest = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"0\",\"0\"]" +
+                "}";
+
+        JsonNode launchResponse = serverClient.sendRequest(launchRequest);
+        assertEquals("OK", launchResponse.get("result").asText(), "Robot should launch successfully");
+
+        // Step 2: Ask the robot to look
+        String lookRequest = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"look\"" +
+                "}";
+
+        JsonNode lookResponse = serverClient.sendRequest(lookRequest);
+        assertEquals("OK", lookResponse.get("result").asText(), "Look command should execute successfully");
+
+        // Step 3: Verify the robot sees an obstacle 1 step ahead
+        JsonNode objects = lookResponse.get("data").get("objects");
+        assertNotNull(objects, "Response should contain 'objects' array");
+        assertTrue(objects.isArray(), "'objects' should be an array");
+        assertFalse(objects.isEmpty(), "Objects array should not be empty");
+
+        JsonNode firstObject = objects.get(4);
+        assertEquals("OBSTACLE", firstObject.get("type").asText(), "First visible object should be an obstacle");
+        assertEquals(1, firstObject.get("distance").asInt(), "Obstacle should be 1 step away");
     }
 
 
