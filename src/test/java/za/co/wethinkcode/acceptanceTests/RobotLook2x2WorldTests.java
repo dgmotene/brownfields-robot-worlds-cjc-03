@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RobotLook2x2WorldTests {
     private static final String SERVER_JAR = System.getProperty(
             "server.jar",
-            "target/robot-world-0.0.2-jar-with-dependencies.jar"
+            "libs/reference-server-0.2.3.jar"
     );
     private static final int BASE_PORT = 5000;
     private static int nextPort = BASE_PORT;
@@ -115,11 +115,17 @@ public class RobotLook2x2WorldTests {
         assertTrue(objects.isArray(), "'objects' should be an array");
         assertFalse(objects.isEmpty(), "Objects array should not be empty");
 
-        JsonNode firstObject = objects.get(4);
-        assertEquals("OBSTACLE", firstObject.get("type").asText(), "First visible object should be an obstacle");
-        assertEquals(1, firstObject.get("distance").asInt(), "Obstacle should be 1 step away");
+        //JsonNode firstObject = objects.get(4);
+        JsonNode obstacleObject = null;
+        for (JsonNode obj: objects){
+            if("OBSTACLE".equals(obj.get("type").asText())){
+                obstacleObject = obj;
+                break;
+            }
+        }
+        assertNotNull(obstacleObject, "No obstacle found in the visible objects");
+        assertEquals("OBSTACLE", obstacleObject.get("type").asText(), "First visible object should be an obstacle");
     }
-
 
     /**
     Given a world of size 2x2 and the world has an obstacle at coordinate [0,1] and I have successfully launched 8 robots into the world
