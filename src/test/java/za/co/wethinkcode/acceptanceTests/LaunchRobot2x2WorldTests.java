@@ -110,8 +110,7 @@ public class LaunchRobot2x2WorldTests {
                     "}";
             JsonNode response = serverClient.sendRequest(request);
 
-            assertEquals("OK", response.get("result").asText(),
-                    "Expected robot " + robotName + " to launch successfully");
+            assertEquals("OK", response.get("result").asText());
         }
 
         // Step 2: Attempt to launch the 10th robot
@@ -123,12 +122,10 @@ public class LaunchRobot2x2WorldTests {
         JsonNode response = serverClient.sendRequest(request);
 
         // Step 3: Verify the world is full
-        assertEquals("ERROR", response.get("result").asText(),
-                "Expected an error when launching a robot into a full world");
+        assertEquals("ERROR", response.get("result").asText());
 
         assertEquals("No more space in this world",
-                response.get("data").get("message").asText(),
-                "Expected error message about world being full");
+                response.get("data").get("message").asText());
     }
 
     /**
