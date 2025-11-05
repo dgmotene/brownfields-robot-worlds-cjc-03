@@ -44,7 +44,8 @@ public class LaunchRobot2x2WorldTests {
         ProcessBuilder pb = new ProcessBuilder(
                 "java", "-jar", SERVER_JAR,
                 "-p", String.valueOf(port),
-                "-s", "2"
+                "-s", "2",
+                "-o", "1,1"
         );
         pb.redirectErrorStream(true);
         serverProcess = pb.start();
@@ -134,8 +135,31 @@ public class LaunchRobot2x2WorldTests {
     Then I should get an error response back with the message "No more space in this world"
      */
     @Test
-    void worldWithObstacleIsFull(){
+    void worldWithObstacleIsFull() {
+        launchMultipleRobots();
+        JsonNode response = launchRobot("ExtraRobot");
 
+        assertEquals("ERROR", response.get("result").asText());
+        assertEquals("No more space in this world",
+                response.get("data").get("message").asText());
+    }
+
+    // Helper method to launch multiple robots
+    private void launchMultipleRobots() {
+        for (int i = 1; i <= 8; i++) {
+            String robotName = "Robot" + i;
+            JsonNode response = launchRobot(robotName);
+            assertEquals("OK", response.get("result").asText(),
+                    "Expected Robot " + robotName + " to launch successfully");
+        }
+    }
+
+    // Helper method to launch a single robot
+    private JsonNode launchRobot(String name) {
+        String request = "{ \"robot\": \"" + name + "\", " +
+                "\"command\": \"launch\", " +
+                "\"arguments\": [\"shooter\", \"5\", \"5\"] }";
+        return serverClient.sendRequest(request);
     }
 
 
