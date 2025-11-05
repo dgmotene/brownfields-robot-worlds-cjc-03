@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RobotLook2x2WorldTests {
     private static final String SERVER_JAR = System.getProperty(
             "server.jar",
-            "target/robot-world-0.0.2-jar-with-dependencies.jar"
+            "libs/reference-server-0.2.3.jar"
     );
     private static final int BASE_PORT = 5000;
     private static int nextPort = BASE_PORT;

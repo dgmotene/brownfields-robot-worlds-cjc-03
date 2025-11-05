@@ -1,5 +1,6 @@
 package za.co.wethinkcode.acceptanceTests;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -22,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class LaunchRobot2x2WorldTests {
     private static final String SERVER_JAR = System.getProperty(
             "server.jar",
-            "target/robot-world-0.0.2-jar-with-dependencies.jar"
+            "libs/reference-server-0.2.3.jar"
     );
     private static final int BASE_PORT = 5000;
     private static int nextPort = BASE_PORT;
@@ -97,9 +99,37 @@ public class LaunchRobot2x2WorldTests {
      */
     @Test
     void worldWithoutObstacleIsFull(){
+        assertTrue(serverClient.isConnected());
 
+        for (int i = 1; i <= 9; i++) {
+            String robotName = "Robot" + i;
+            String request = "{" +
+                    " \"robot\": \"" + robotName + "\"," +
+                    " \"command\": \"launch\"," +
+                    " \"arguments\": [\"shooter\"]" +
+                    "}";
+            JsonNode response = serverClient.sendRequest(request);
+
+            assertEquals("OK", response.get("result").asText(),
+                    "Expected robot " + robotName + " to launch successfully");
+        }
+
+        // Step 2: Attempt to launch the 10th robot
+        String request = "{" +
+                " \"robot\": \"Robot10\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\"]" +
+                "}";
+        JsonNode response = serverClient.sendRequest(request);
+
+        // Step 3: Verify the world is full
+        assertEquals("ERROR", response.get("result").asText(),
+                "Expected an error when launching a robot into a full world");
+
+        assertEquals("No more space in this world",
+                response.get("data").get("message").asText(),
+                "Expected error message about world being full");
     }
-
 
     /**
     Given a world of size 2x2 and the world has an obstacle at coordinate [1,1] and I have successfully launched 8 robots into the world
