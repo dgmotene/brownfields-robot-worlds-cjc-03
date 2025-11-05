@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * As a player
+ * As a player,
  * I want to launch my robot in the online robot world
  * So that I can break the record for the most robot kills
  */
@@ -209,6 +209,54 @@ public class LaunchRobotTests {
         // And the message should be "Too many of you in this world"
         assertNotNull(duplicateResponse.get("data"));
         assertEquals("Too many of you in this world", duplicateResponse.get("data").get("message").asText());
+    }
+
+    /**
+    Given a world of size 2x2 and robot "HAL" has already been launched into the world
+    When I launch robot "R2D2" into the world,
+    Then the launch should be successful and a randomly allocated position of R2D2 should be returned.
+    **/
+    @Test
+    void canLaunchAnotherRobot(){
+        // Given that I am connected to a running Robot World server,
+        assertTrue(client.isConnected());
+
+        // and robot "HAL" has already been launched into the world
+        String request = "{" +
+                " \"robot\": \"HAL\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode firstLaunch = client.sendRequest(request);
+        assertEquals("OK", firstLaunch.get("result").asText());
+
+        // When I launch robot "R2D2" into the world,
+        String secondRequest = "{" +
+                " \"robot\": \"R2D2\"," +
+                " \"command\": \"launch\"," +
+                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
+                "}";
+        JsonNode secondLaunch = client.sendRequest(secondRequest);
+
+        // Then the launch should be successful,
+        assertNotNull(secondLaunch.get("result"));
+        assertEquals("OK", secondLaunch.get("result").asText());
+
+        // and a randomly allocated position of R2D2 should be returned.
+        assertNotNull(secondLaunch.get("data"));
+        assertNotNull(secondLaunch.get("data").get("position"));
+
+        int x = secondLaunch.get("data").get("position").get(0).asInt();
+        int y = secondLaunch.get("data").get("position").get(1).asInt();
+
+        // Validate that it's within world bounds
+        assertTrue(x >= -1 && x <= 1, "X coordinate should be within world bounds");
+        assertTrue(y >= -1 && y <= 1, "Y coordinate should be within world bounds");
+
+        // ensure R2D2 is not on top of HAL
+        int halX = firstLaunch.get("data").get("position").get(0).asInt();
+        int halY = firstLaunch.get("data").get("position").get(1).asInt();
+        assertFalse(x == halX && y == halY, "R2D2 should not be placed on top of HAL");
     }
 }
 
