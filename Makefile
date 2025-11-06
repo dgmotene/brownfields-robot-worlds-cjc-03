@@ -1,7 +1,4 @@
 MVN = mvn
-MAIN = za.co.wethinkcode.server.RobotWorldServer
-TARGET = target/*.jar
-REFERENCE_SERVER_JAR = libs/reference-server-0.2.3.jar
 VERSION = $(shell $(MVN) help:evaluate -Dexpression=project.version -q -DforceStdout)
 RELEASE_VERSION = $(shell echo $(VERSION) | sed 's/-SNAPSHOT//')
 BUILD_TYPE ?= dev
@@ -13,7 +10,6 @@ all:
 
 clean:
 	$(MVN) clean
-	@rm -f /tmp/reference-server.pid /tmp/robot-world-server.pid
 
 compile:
 	$(MVN)	compile
@@ -23,41 +19,15 @@ test:
 
 run: run-reference-server run-robot-world-server
 
-run-reference-server:
-	@echo "Running reference server"
-	chmod +x ./run-reference-server.sh
-	./run-reference-server.sh
-	@if [ -f /tmp/reference-server.pid ]; then \
-        SERVER_PID=$$(cat /tmp/reference-server.pid); \
-        $(MVN) test || { kill $$SERVER_PID; rm -f /tmp/reference-server.pid; exit 1; }; \
-        kill $$SERVER_PID; \
-        rm -f /tmp/reference-server.pid; \
-        echo "Reference server stopped"; \
-    else \
-        echo "Error: Reference server PID file not found"; \
-        exit 1; \
-    fi
+run-reference-server: clean package
+	$(MVN) test '-Dtest=za.co.wethinkcode.acceptanceTests.*Tests' '-Dserver.jar=libs/reference-server-0.2.3.jar'
 
-run-robot-world-server:
-	@echo "Running RobotWorldServer"
-	$(MVN) clean
-	$(MVN) compile
-	$(MVN) package -DskipTests
-	chmod +x run-robot-world-server.sh
-	./run-robot-world-server.sh
-	@if [ -f /tmp/robot-world-server.pid ]; then \
-        SERVER_PID=$$(cat /tmp/robot-world-server.pid); \
-        $(MVN) test || { kill $$SERVER_PID; \ rm -f /tmp/robot-world-server.pid; exit 1; }; \
-        kill $$SERVER_PID; \
-        rm -f /tmp/robot-world-server.pid; \
-        echo "RobotWorldServer stopped"; \
-    else \
-        echo "Error: RobotWorldServer PID file not found"; \
-        exit 1; \
-    fi
+run-robot-world-server:clean package
+	$(MVN) test '-Dtest=za.co.wethinkcode.acceptanceTests.*Tests' '-Dserver.jar=target/robot-world-0.0.2-jar-with-dependencies.jar'
+
 
 package:
-	$(MVN) package
+	$(MVN) package -DskipTests
 
 release: clean
 	@if [ "$(BUILD_TYPE)" = "release" ]; then \
