@@ -1,6 +1,7 @@
 # .gitlab-ci.yml
 stages:
   - compile
+  - test
 
 # Global cache for Maven dependencies
 cache:
@@ -25,6 +26,21 @@ compile:
     - echo "Starting clean and compile!"
     - make clean
     - make compile
+    - echo "Compilation completed!"
+  artifacts:
+    paths:
+      - target/
+
+# Job: run-unit-tests
+run-unit-tests:
+  stage: test
+  image: maven:3.9.5-eclipse-temurin-21
+  script:
+    - echo "Running unit tests!"
+    - mvn test '-Dtest=za.co.wethinkcode.unitTests.client.*Test'
+    - mvn test '-Dtest=za.co.wethinkcode.unitTests.server.*Test'
+    - mvn test '-Dtest=za.co.wethinkcode.unitTests.protocol.*Test
+    - echo "Unit tests completed!"
   artifacts:
     paths:
       - target/
