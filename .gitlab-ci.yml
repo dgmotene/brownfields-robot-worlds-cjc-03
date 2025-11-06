@@ -1,0 +1,26 @@
+# .gitlab-ci.yml
+stages:
+  - compile
+
+# Global cache for Maven dependencies
+cache:
+  key: maven-deps
+  paths:
+    - .m2/repository/
+
+# Variables
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+# Job: Compile
+compile:
+  stage: compile
+  image: maven:3.8.6-openjdk-11
+  script:
+    - echo "Starting clean and compile!"
+    - make clean
+    - mvn verify -DskipTests
+    - mvn compile
+  artifacts:
+    paths:
+      - target/
