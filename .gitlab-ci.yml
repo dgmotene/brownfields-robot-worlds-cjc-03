@@ -39,7 +39,7 @@ run-unit-tests:
     - echo "Running unit tests!"
     - mvn test '-Dtest=za.co.wethinkcode.unitTests.client.*Test'
     - mvn test '-Dtest=za.co.wethinkcode.unitTests.server.*Test'
-    - mvn test '-Dtest=za.co.wethinkcode.unitTests.protocol.*Test
+    - mvn test '-Dtest=za.co.wethinkcode.unitTests.protocol.*Test'
     - echo "Unit tests completed!"
   artifacts:
     paths:
