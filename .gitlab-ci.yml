@@ -12,6 +12,11 @@ cache:
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
+before_script:
+  - echo "Global environment setup..."
+  - apt-get update -qq && apt-get install -y make
+  - echo "Environment ready!"
+
 # Job: Compile
 compile:
   stage: compile
