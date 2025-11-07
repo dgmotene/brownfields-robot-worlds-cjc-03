@@ -58,7 +58,7 @@ package-server:
   artifacts:
     # Save the final JAR file as a artifact
     paths:
-      - target/robot-world-server.jar
+      - target/*.jar
     expire_in: 7 days
   dependencies:
     - run-unit-tests
