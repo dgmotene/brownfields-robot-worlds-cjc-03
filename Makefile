@@ -5,7 +5,8 @@ BUILD_TYPE ?= dev
 
 .PHONY: all clean compile test run run-reference-server run-robot-world-server package release tag-release
 
-all: clean compile test
+all:
+	clean compile test
 
 clean:
 	$(MVN) clean
@@ -22,14 +23,70 @@ run-unitTests:
 	$(MVN) test -Dtest=za.co.wethinkcode.unitTests.protocol.*Test
 
 
-run: run-reference-server run-robot-world-server
+run: run-obstacle-1x1 run-no-obstacle-2x2 run-obstacle-2x2 run-obstacle-01-2x2
 
-run-reference-server: clean package
-	$(MVN) test '-Dtest=za.co.wethinkcode.acceptanceTests.*Tests' '-Dserver.jar=libs/reference-server-0.2.3.jar'
+run-obstacle-1x1:
+	chmod +x run-reference-server-1x1.sh
+	./run-reference-server-1x1.sh
+	sleep 3
+	@if [ -f /tmp/reference-server-1x1.pid ]; then \
+        SERVER_PID=$$(cat /tmp/reference-server-1x1.pid); \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.MoveForwardTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobotTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotLookTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotStateTests; \
+        kill $$SERVER_PID; \
+        rm -f /tmp/reference-server-1x1.pid; \
+        echo "Reference Server (1x1 obstacle) stopped"; \
+    else \
+        echo "Error: PID file not found"; \
+        exit 1; \
+    fi
 
-run-robot-world-server:clean package
-	$(MVN) test '-Dtest=za.co.wethinkcode.acceptanceTests.*Tests' '-Dserver.jar=target/robot-world-0.0.2-jar-with-dependencies.jar'
+run-no-obstacle-2x2:
+	chmod +x run-reference-server-no-obstacle-2x2.sh
+	./run-reference-server-no-obstacle-2x2.sh
+	sleep 3
+	@if [ -f /tmp/reference-server-no-obstacle-2x2.pid ]; then \
+        SERVER_PID=$$(cat /tmp/reference-server-no-obstacle-2x2.pid); \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WorldTests; \
+        kill $$SERVER_PID; \
+        rm -f /tmp/reference-server-no-obstacle-2x2.pid; \
+        echo "reference Server (2x2 no obstacle) stopped"; \
+    else \
+        echo "Error: PID file not found"; \
+        exit 1; \
+    fi
 
+run-obstacle-2x2:
+	chmod +x run-reference-server-obstacle-11-2x2.sh
+	./run-reference-server-obstacle-11-2x2.sh
+	sleep 3
+	@if [ -f /tmp/reference-server-obstacle-11-2x2.pid ]; then \
+        SERVER_PID=$$(cat /tmp/reference-server-obstacle-11-2x2.pid); \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WithObstacleTests; \
+        kill $$SERVER_PID; \
+        rm -f /tmp/reference-server-obstacle-11-2x2.pid; \
+        echo "Reference Server (2x2 with obstacle) stopped"; \
+    else \
+        echo "Error: PID file not found"; \
+        exit 1; \
+    fi
+
+run-obstacle-01-2x2:
+	chmod +x run-reference-server-obstacle-01-2x2.sh
+	./run-reference-server-obstacle-01-2x2.sh
+	sleep 3
+	@if [ -f /tmp/reference-server-obstacle-01-2x2.pid ]; then \
+        SERVER_PID=$$(cat /tmp/reference-server-obstacle-01-2x2.pid); \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotLook2x2WorldTests; \
+        kill $$SERVER_PID; \
+        rm -f /tmp/reference-server-obstacle-01-2x2.pid; \
+        echo "Reference Server (0,1 obstacle in 2x2) stopped"; \
+    else \
+        echo "Error: PID file not found"; \
+        exit 1; \
+    fi
 
 package:
 	$(MVN) package -DskipTests

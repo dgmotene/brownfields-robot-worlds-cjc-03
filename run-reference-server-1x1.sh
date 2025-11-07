@@ -1,0 +1,15 @@
+#!/bin/bash
+JAR="libs/reference-server-0.2.3.jar"
+PORT=5000
+SIZE=1
+
+if [ ! -f "$JAR" ]; then
+    echo "Error: Reference server JAR not found at $JAR"
+    exit 1
+fi
+
+echo "🚀 Starting reference server: No obstacle, ${SIZE}x${SIZE} world..."
+java -jar "$JAR" -p $PORT -s $SIZE &
+SERVER_PID=$!
+echo $SERVER_PID > /tmp/reference-server-1x1.pid
+sleep 2
