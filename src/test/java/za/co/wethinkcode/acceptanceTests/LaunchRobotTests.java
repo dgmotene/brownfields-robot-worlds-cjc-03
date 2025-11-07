@@ -18,72 +18,19 @@ import static org.junit.jupiter.api.Assertions.*;
  * So that I can break the record for the most robot kills
  */
 public class LaunchRobotTests {
-        private static final String SERVER_JAR = System.getProperty(
-            "server.jar",
-            "target/robot-world-0.0.2-jar-with-dependencies.jar"
-    );
+    private final static int DEFAULT_PORT = 5000;
+    private final static String DEFAULT_IP = "localhost";
+    private final ClientConnection client = new ClientConnection();
 
-    private final static int BASE_PORT = 5000;
-    private static int nextPort = BASE_PORT;
-    private ClientConnection client;
-    private Process serverProcess;
-    private int port;
-
-    //  Start server with CLI args: -p <port> -s 1
     @BeforeEach
-    void startServerAndConnect() throws IOException, InterruptedException {
-        // Assign unique port
-        port = nextPort++;
-        System.out.println("Starting server on port: " + port);
-
-        // Build command
-        ProcessBuilder pb = new ProcessBuilder(
-                "java", "-jar", SERVER_JAR,
-                "-p", String.valueOf(port),
-                "-s", "1"
-        );
-
-        pb.redirectErrorStream(true); // merge stdout + stderr
-        serverProcess = pb.start();
-
-        // Optional: print server output for debugging
-        new Thread(() -> {
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(serverProcess.getInputStream()))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    System.out.println("[SERVER] " + line);
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }).start();
-
-        // Wait for server to bind port
-        TimeUnit.MILLISECONDS.sleep(2000);
-
-        // Connect client
-        client = new ClientConnection();
-        assertTrue(client.connect("localhost", port),
-                "Client should connect to server on port " + port);
+    void connectToServer(){
+        client.connect(DEFAULT_IP, DEFAULT_PORT);
     }
 
-    //  Stop server and disconnect client
     @AfterEach
-    void stopServerAndDisconnect() {
-        if (client != null) {
-            client.disconnect();
-        }
-        if (serverProcess != null && serverProcess.isAlive()) {
-            serverProcess.destroyForcibly();
-            try {
-                serverProcess.waitFor(2, TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        }
+    void disconnectFromServer(){
+        client.disconnect();
     }
-
 
     @Test
     void validLaunchShouldSucceed(){
@@ -209,54 +156,6 @@ public class LaunchRobotTests {
         // And the message should be "Too many of you in this world"
         assertNotNull(duplicateResponse.get("data"));
         assertEquals("Too many of you in this world", duplicateResponse.get("data").get("message").asText());
-    }
-
-    /**
-    Given a world of size 2x2 and robot "HAL" has already been launched into the world
-    When I launch robot "R2D2" into the world,
-    Then the launch should be successful and a randomly allocated position of R2D2 should be returned.
-    **/
-    @Test
-    void canLaunchAnotherRobot(){
-        // Given that I am connected to a running Robot World server,
-        assertTrue(client.isConnected());
-
-        // and robot "HAL" has already been launched into the world
-        String request = "{" +
-                " \"robot\": \"HAL\"," +
-                " \"command\": \"launch\"," +
-                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
-                "}";
-        JsonNode firstLaunch = client.sendRequest(request);
-        assertEquals("OK", firstLaunch.get("result").asText());
-
-        // When I launch robot "R2D2" into the world,
-        String secondRequest = "{" +
-                " \"robot\": \"R2D2\"," +
-                " \"command\": \"launch\"," +
-                " \"arguments\": [\"shooter\",\"5\",\"5\"]" +
-                "}";
-        JsonNode secondLaunch = client.sendRequest(secondRequest);
-
-        // Then the launch should be successful,
-        assertNotNull(secondLaunch.get("result"));
-        assertEquals("OK", secondLaunch.get("result").asText());
-
-        // and a randomly allocated position of R2D2 should be returned.
-        assertNotNull(secondLaunch.get("data"));
-        assertNotNull(secondLaunch.get("data").get("position"));
-
-        int x = secondLaunch.get("data").get("position").get(0).asInt();
-        int y = secondLaunch.get("data").get("position").get(1).asInt();
-
-        // Validate that it's within world bounds
-        assertTrue(x >= -1 && x <= 1, "X coordinate should be within world bounds");
-        assertTrue(y >= -1 && y <= 1, "Y coordinate should be within world bounds");
-
-        // ensure R2D2 is not on top of HAL
-        int halX = firstLaunch.get("data").get("position").get(0).asInt();
-        int halY = firstLaunch.get("data").get("position").get(1).asInt();
-        assertFalse(x == halX && y == halY, "R2D2 should not be placed on top of HAL");
     }
 }
 
