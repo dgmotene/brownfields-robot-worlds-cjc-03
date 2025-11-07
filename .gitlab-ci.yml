@@ -2,6 +2,7 @@
 stages:
   - compile
   - test
+  - package
 
 # Global cache for Maven dependencies
 cache:
@@ -44,3 +45,19 @@ run-unit-tests:
   artifacts:
     paths:
       - target/
+
+package-server:
+  stage: package
+  image: maven:3.9.5-eclipse-temurin-21
+  script:
+    - echo "Packaging server artifact!"
+    # This command build the final JAR file,
+    # the make script skips the tests to avoid re-running the tests .
+    - make package
+    - echo "Server packaged"
+  artifacts:
+    # Save the final JAR file as a artifact
+    paths:
+      - target/*.jar
+  dependencies:
+    - run
