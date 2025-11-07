@@ -5,8 +5,7 @@ BUILD_TYPE ?= dev
 
 .PHONY: all clean compile test run run-reference-server run-robot-world-server package release tag-release
 
-all:
-	clean compile test
+all: clean compile test
 
 clean:
 	$(MVN) clean
@@ -16,6 +15,12 @@ compile:
 
 test:
 	$(MVN)	test
+
+run-unitTests:
+	$(MVN) test -Dtest=za.co.wethinkcode.unitTests.client.*Test
+	$(MVN) test -Dtest=za.co.wethinkcode.unitTests.server.*Test
+	$(MVN) test -Dtest=za.co.wethinkcode.unitTests.protocol.*Test
+
 
 run: run-reference-server run-robot-world-server
 
