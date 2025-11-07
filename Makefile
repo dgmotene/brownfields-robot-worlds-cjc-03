@@ -5,8 +5,7 @@ BUILD_TYPE ?= dev
 
 .PHONY: all clean compile test run run-reference-server run-robot-world-server package release tag-release
 
-all:
-	clean compile test
+all: clean compile test
 
 clean:
 	$(MVN) clean
@@ -17,29 +16,10 @@ compile:
 test:
 	$(MVN)	test
 
-run-1x1-ref-unitTests:
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.ClientConnectionTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.FireCommandTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.ReloadCommandTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.RepairCommandTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.RobotMakerTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.RobotMovementTests'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.RobotTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.TurnLeftCommandTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.client.TurnRightCommandTest'
-
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.protocol.CommandProcessorTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.protocol.LookResponseTest'
-
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.DumpCommandTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.LakeObstacleTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.MountainObstacleTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.PitObstacleTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.PositionFinderTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.RobotWorldServerConfigTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.ShieldSystemTests'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.VisionFinderTest'
-    $(MVN) test '-Dtest=za.co.wethinkcode.unitTests.server.WorldTest'
+run-unitTests:
+	$(MVN) test -Dtest=za.co.wethinkcode.unitTests.client.*Test
+	$(MVN) test -Dtest=za.co.wethinkcode.unitTests.server.*Test
+	$(MVN) test -Dtest=za.co.wethinkcode.unitTests.protocol.*Test
 
 
 run: run-reference-server run-robot-world-server

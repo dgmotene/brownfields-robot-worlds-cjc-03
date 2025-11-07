@@ -2,6 +2,7 @@
 stages:
   - compile
   - test
+  - acc
   - package
 
 # Global cache for Maven dependencies
@@ -38,9 +39,7 @@ run-unit-tests:
   image: maven:3.9.5-eclipse-temurin-21
   script:
     - echo "Running unit tests!"
-    - mvn test '-Dtest=za.co.wethinkcode.unitTests.client.*Test'
-    - mvn test '-Dtest=za.co.wethinkcode.unitTests.server.*Test'
-    - mvn test '-Dtest=za.co.wethinkcode.unitTests.protocol.*Test'
+    - make run-unitTests
     - echo "Unit tests completed!"
   artifacts:
     paths:
