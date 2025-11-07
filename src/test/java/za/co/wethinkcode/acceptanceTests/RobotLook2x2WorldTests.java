@@ -21,64 +21,18 @@ import static org.junit.jupiter.api.Assertions.*;
  * So that I can detect Obstacles in the world
  * */
 public class RobotLook2x2WorldTests {
-    private static final String SERVER_JAR = System.getProperty(
-            "server.jar",
-            "libs/reference-server-0.2.3.jar"
-    );
-    private static final int BASE_PORT = 5000;
-    private static int nextPort = BASE_PORT;
-
-    private static final Logger logger = Logger.getLogger(RobotLookTests.class.getName());
-
-    private ClientConnection serverClient;
-    private Process serverProcess;
-    private int port;
-
+    private final static int DEFAULT_PORT = 5000;
+    private final static String DEFAULT_IP = "localhost";
+    private final ClientConnection client = new ClientConnection();
 
     @BeforeEach
-    void startServerAndConnect() throws IOException, InterruptedException {
-        port = nextPort++;
-        logger.info("Starting server on port: " + port);
-
-        ProcessBuilder pb = new ProcessBuilder(
-                "java", "-jar", SERVER_JAR,
-                "-p", String.valueOf(port),
-                "-s", "2",
-                "-o", "0,1"
-        );
-        pb.redirectErrorStream(true);
-        serverProcess = pb.start();
-
-        new Thread(() -> {
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(serverProcess.getInputStream()))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    logger.info("[SERVER] " + line);
-                }
-            } catch (IOException e) {
-                logger.log(Level.SEVERE, "Error reading server output", e);
-            }
-        }).start();
-
-        TimeUnit.MILLISECONDS.sleep(2000);
-
-        serverClient = new ClientConnection();
-        assertTrue(serverClient.connect("localhost", port),
-                "Client should connect to server on port " + port);
+    void connectToServer(){
+        client.connect(DEFAULT_IP, DEFAULT_PORT);
     }
 
     @AfterEach
-    void stopServerAndDisconnect() {
-        if (serverClient != null) serverClient.disconnect();
-        if (serverProcess != null && serverProcess.isAlive()) {
-            serverProcess.destroyForcibly();
-            try {
-                serverProcess.waitFor(2, TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        }
+    void disconnectFromServer(){
+        client.disconnect();
     }
 
     /**
@@ -88,7 +42,7 @@ public class RobotLook2x2WorldTests {
      */
     @Test
     void seeAnObstacle(){
-        assertTrue(serverClient.isConnected());
+        assertTrue(client.isConnected());
 
         // Step 1: Launch the robot into the world
         String launchRequest = "{" +
@@ -97,7 +51,7 @@ public class RobotLook2x2WorldTests {
                 " \"arguments\": [\"shooter\",\"0\",\"0\"]" +
                 "}";
 
-        JsonNode launchResponse = serverClient.sendRequest(launchRequest);
+        JsonNode launchResponse = client.sendRequest(launchRequest);
         assertEquals("OK", launchResponse.get("result").asText(), "Robot should launch successfully");
 
         // Step 2: Ask the robot to look
@@ -106,7 +60,7 @@ public class RobotLook2x2WorldTests {
                 " \"command\": \"look\"" +
                 "}";
 
-        JsonNode lookResponse = serverClient.sendRequest(lookRequest);
+        JsonNode lookResponse = client.sendRequest(lookRequest);
         assertEquals("OK", lookResponse.get("result").asText(), "Look command should execute successfully");
 
         // Step 3: Verify the robot sees an obstacle 1 step ahead
@@ -128,12 +82,60 @@ public class RobotLook2x2WorldTests {
     }
 
     /**
-    Given a world of size 2x2 and the world has an obstacle at coordinate [0,1] and I have successfully launched 8 robots into the world
-    When I ask the first robot to look,
-    Then I should get a response back with one object being an OBSTACLE that is one step away and three objects should be ROBOTs that is one step away
+     * Given a world of size 2x2 and the world has an obstacle at coordinate [0,1]
+     * and I have successfully launched 8 robots into the world,
+     * When I ask the first robot to look,
+     * Then I should get a response back with one object being an OBSTACLE that is one step away
+     * and three objects being ROBOTs that are one step away.
      */
     @Test
-    void seeRobotsAndObstacles(){
+    void seeRobotsAndObstacles() {
+        // Step 1: Launch 8 robots into the world
+        for (int i = 1; i <= 8; i++) {
+            String launchRequest = "{" +
+                    "\"robot\": \"HAL" + i + "\"," +
+                    "\"command\": \"launch\"," +
+                    "\"arguments\": [\"shooter\", \"5\", \"5\"]" +
+                    "}";
 
+            JsonNode launchResponse = client.sendRequest(launchRequest);
+            assertEquals("OK", launchResponse.get("result").asText(), "Robot " + i + " failed to launch");
+        }
+
+        // Step 2: Ask the first robot to look
+        String lookRequest = "{" +
+                "\"robot\": \"HAL1\"," +
+                "\"command\": \"look\"" +
+                "}";
+
+        JsonNode lookResponse = client.sendRequest(lookRequest);
+        assertEquals("OK", lookResponse.get("result").asText(), "Look command should execute successfully");
+
+        // Step 3: Validate that 'objects' array is present
+        JsonNode objects = lookResponse.path("data").path("objects");
+        assertTrue(objects.isArray(), "'objects' should be an array");
+        assertTrue(objects.size() > 0, "Objects array should not be empty");
+
+        // Step 4: Count how many robots and obstacles are visible
+        int robotCount = 0;
+        int obstacleCount = 0;
+
+        for (JsonNode obj : objects) {
+            String type = obj.path("type").asText();
+            if ("OBSTACLE".equals(type)) {
+                obstacleCount++;
+                // Optionally assert it’s one step away
+                assertEquals(1, obj.path("distance").asInt(), "Obstacle should be one step away");
+            } else if ("ROBOT".equals(type)) {
+                robotCount++;
+                // Optionally assert these robots are also one step away
+                assertEquals(1, obj.path("distance").asInt(), "Robot should be one step away");
+            }
+        }
+
+        // Step 5: Assert the expected counts
+        assertEquals(1, obstacleCount, "There should be exactly one obstacle visible");
+        assertEquals(3, robotCount, "There should be exactly three robots visible one step away");
     }
+
 }
