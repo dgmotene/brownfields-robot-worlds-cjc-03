@@ -8,7 +8,7 @@ if [ ! -f "$JAR" ]; then
     exit 1
 fi
 
-echo "🚀 Starting reference server: No obstacle, ${SIZE}x${SIZE} world..."
+echo "Starting reference server: No obstacle, ${SIZE}x${SIZE} world..."
 java -jar "$JAR" -p $PORT -s $SIZE &
 SERVER_PID=$!
 echo $SERVER_PID > /tmp/reference-server-1x1.pid
