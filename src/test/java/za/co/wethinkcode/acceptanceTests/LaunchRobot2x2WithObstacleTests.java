@@ -72,13 +72,35 @@ public class LaunchRobot2x2WithObstacleTests {
 
 
     /**
-     Given a world of size 2x2 and the world has an obstacle at coordinate [1,1]
-     When I launch 8 robots into the world,
-     Then each robot cannot be in position [1,1].
+     * Given a world of size 2x2 and the world has an obstacle at coordinate [1,1],
+     * When I launch 8 robots into the world,
+     * Then each robot cannot be in position [1,1].
      */
     @Test
-    void launchRobotsInWorldWithAnObstacle(){
+    void launchRobotsInWorldWithAnObstacle() {
+        // Step 1: Launch 8 robots into the world
+        for (int i = 1; i <= 8; i++) {
+            String launchRequest = "{" +
+                    "\"robot\": \"HAL" + i + "\"," +
+                    "\"command\": \"launch\"," +
+                    "\"arguments\": [\"shooter\", \"5\", \"5\"]" +
+                    "}";
 
+            JsonNode launchResponse = client.sendRequest(launchRequest);
+            assertEquals("OK", launchResponse.get("result").asText(), "Robot " + i + " failed to launch");
+
+            // Step 2: Verify the robot is not placed at the obstacle location [1,1]
+            JsonNode positionNode = launchResponse.get("state").get("position");
+            assertTrue(positionNode.isArray() && positionNode.size() == 2,
+                    "Position should be an array with two coordinates for Robot " + i);
+
+            int x = positionNode.get(0).asInt();
+            int y = positionNode.get(1).asInt();
+
+            assertFalse(x == 1 && y == 1,
+                    "Robot " + i + " should not be placed at the obstacle position [1,1], but was at [" + x + "," + y + "]");
+        }
     }
+
 }
 
