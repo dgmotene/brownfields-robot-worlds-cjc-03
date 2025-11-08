@@ -3,7 +3,7 @@ VERSION = $(shell $(MVN) help:evaluate -Dexpression=project.version -q -DforceSt
 RELEASE_VERSION = $(shell echo $(VERSION) | sed 's/-SNAPSHOT//')
 BUILD_TYPE ?= dev
 
-.PHONY: all clean compile test run run-reference-server run-robot-world-server package release tag-release
+.PHONY: all clean compile test run run-reference-server run-robot-world run-robot-world-obstacle-1x1 run-robot-world-no-obstacle-2x2 run-robot-world-obstacle-2x2 run-robot-world-obstacle-01-2x2 package release tag-release
 
 all:
 	clean compile test
@@ -88,6 +88,71 @@ run-obstacle-01-2x2:
         exit 1; \
     fi
 
+run-robot-world: run-robot-world-obstacle-1x1 run-robot-world-no-obstacle-2x2 run-robot-world-obstacle-2x2 run-robot-world-obstacle-01-2x2
+
+run-robot-world-obstacle-1x1:
+	chmod +x run-robot-world-server-1x1.sh
+	./run-robot-world-server-1x1.sh
+	sleep 3
+	@if [ -f /tmp/robot-world-server-1x1.pid ]; then \
+        SERVER_PID=$$(cat /tmp/robot-world-server-1x1.pid); \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.MoveForwardTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobotTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotLookTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotStateTests; \
+        kill $$SERVER_PID; \
+        rm -f /tmp/robot-world-server-1x1.pid; \
+        echo "Robot World Server (1x1 obstacle) stopped"; \
+    else \
+        echo "Error: PID file not found"; \
+        exit 1; \
+    fi
+
+run-robot-world-no-obstacle-2x2:
+	chmod +x run-robot-world-server-no-obstacle-2x2.sh
+	./run-robot-world-server-no-obstacle-2x2.sh
+	sleep 3
+	@if [ -f /tmp/robot-world-server-no-obstacle-2x2.pid ]; then \
+        SERVER_PID=$$(cat /tmp/robot-world-server-no-obstacle-2x2.pid); \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WorldTests; \
+        kill $$SERVER_PID; \
+        rm -f /tmp/robot-world-server-no-obstacle-2x2.pid; \
+        echo "Robot World Server (2x2 no obstacle) stopped"; \
+    else \
+        echo "Error: PID file not found"; \
+        exit 1; \
+    fi
+
+run-robot-world-obstacle-2x2:
+	chmod +x run-robot-world-server-obstacle-11-2x2.sh
+	./run-robot-world-server-obstacle-11-2x2.sh
+	sleep 3
+	@if [ -f /tmp/robot-world-server-obstacle-11-2x2.pid ]; then \
+        SERVER_PID=$$(cat /tmp/robot-world-server-obstacle-11-2x2.pid); \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WithObstacleTests; \
+        kill $$SERVER_PID; \
+        rm -f /tmp/robot-world-server-obstacle-11-2x2.pid; \
+        echo "Robot World Server (2x2 with obstacle) stopped"; \
+    else \
+        echo "Error: PID file not found"; \
+        exit 1; \
+    fi
+
+run-robot-world-obstacle-01-2x2:
+	chmod +x run-robot-world-server-obstacle-01-2x2.sh
+	./run-robot-world-server-obstacle-01-2x2.sh
+	sleep 3
+	@if [ -f /tmp/robot-world-server-obstacle-01-2x2.pid ]; then \
+        SERVER_PID=$$(cat /tmp/robot-world-server-obstacle-01-2x2.pid); \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotLook2x2WorldTests; \
+        kill $$SERVER_PID; \
+        rm -f /tmp/robot-world-server-obstacle-01-2x2.pid; \
+        echo "Robot World Server (0,1 obstacle in 2x2) stopped"; \
+    else \
+        echo "Error: PID file not found"; \
+        exit 1; \
+    fi
+
 package:
 	$(MVN) package -DskipTests
 
@@ -105,9 +170,9 @@ release: clean
 
 tag-release: release
 	@echo "Running tests against reference server"
-	$(MAKE) run-reference-server
+	$(MAKE) run
 	@echo "Running tests against RobotWorldServer"
-	$(MAKE) run-robot-world-server
+	$(MAKE) run-robot-world
 	@echo "Tagging release $(RELEASE_VERSION)"
 	git tag -a "release-$(RELEASE_VERSION)" -m "Release version $(RELEASE_VERSION)"
 	git push origin "release-$(RELEASE_VERSION)"
