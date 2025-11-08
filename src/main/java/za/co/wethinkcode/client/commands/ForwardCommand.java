@@ -59,7 +59,7 @@ public class ForwardCommand implements Command {
                         robot.setPosition(current);
                         return createPartialMoveResponse();
                     }
-                    return createObstructedResponse();
+                    return createObstructedResponse(robot.getDirection().toString());
                 }
 
                 current = next;
@@ -112,12 +112,12 @@ public class ForwardCommand implements Command {
         return new Gson().toJson(response);
     }
 
-    private String createObstructedResponse() {
+    private String createObstructedResponse(String direction) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");
 
         JsonObject data = new JsonObject();
-        data.addProperty("message", "Obstructed");
+        data.addProperty("message", "At the " + direction + " edge");
         response.add("data", data);
 
         response.add("state", new StateCommand(robot).toJson());
