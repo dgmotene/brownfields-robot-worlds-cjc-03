@@ -63,6 +63,9 @@ public class LaunchRobot2x2WorldTests {
         assertNotNull(secondLaunch.get("result"));
         assertEquals("OK", secondLaunch.get("result").asText());
 
+        System.out.println("First launch response: " + firstLaunch.toPrettyString());
+        System.out.println("Second launch response: " + secondLaunch.toPrettyString());
+
         // and a randomly allocated position of R2D2 should be returned.
         assertNotNull(secondLaunch.get("data"));
         assertNotNull(secondLaunch.get("data").get("position"));

@@ -79,8 +79,9 @@ public class World {
 
         while (attempts < maxAttempts) {
             attempts++;
-            int x = random.nextInt(width);
-            int y = random.nextInt(height);
+            int x = random.nextInt(width) - width / 2;
+            int y = random.nextInt(height) - height / 2;
+
             int sizeX = 1 + random.nextInt(3);
             int sizeY = 1 + random.nextInt(3);
             Area area = new Area(x, y, sizeX, sizeY);
@@ -130,6 +131,49 @@ public class World {
     }
 
     /**
+     * Checks if a given position is already occupied by a robot.
+     *
+     * @param pos The position to check
+     * @return true if a robot is already at this position, false otherwise
+     */
+    private boolean isOccupied(Position pos) {
+        return robots.stream().anyMatch(r -> r.getPosition().equals(pos));
+    }
+
+    /**
+     * Finds an available position in the world that is not blocked by obstacles
+     * and not occupied by another robot.
+     * Works for any world size, including 1x1.
+     *
+     * @return Optional containing a free Position if available, or empty if no free space exists
+     */
+    private Optional<Position> findAvailablePosition() {
+        int halfWidth = width / 2;
+        int halfHeight = height / 2;
+        List<Position> freePositions = new ArrayList<>();
+
+        // Loop through all positions in the world
+        for (int x = -halfWidth; x <= halfWidth; x++) {
+            for (int y = -halfHeight; y <= halfHeight; y++) {
+                Position pos = new Position(x, y);
+
+                // Skip positions that are blocked or already occupied
+                if (!isPositionBlocked(pos) && !isOccupied(pos)) {
+                    freePositions.add(pos);
+                }
+            }
+        }
+
+        if (freePositions.isEmpty()) {
+            return Optional.empty(); // No free positions available
+        }
+
+        // Shuffle positions to randomize spawn location
+        Collections.shuffle(freePositions);
+        return Optional.of(freePositions.get(0));
+    }
+
+    /**
      * Checks if a given position is within the world's boundaries.
      *
      * @param position The position to check.
@@ -138,8 +182,11 @@ public class World {
     public boolean isPositionValid(Position position) {
         int x = position.getX();
         int y = position.getY();
-        return x >= 0 && x < width && // 0 to width-1
-                y >= 0 && y < height; // 0 to height-1
+        int halfWidth = width / 2;
+        int halfHeight = height / 2;
+
+        return x >= -halfWidth && x <= halfWidth &&
+                y >= -halfHeight && y <= halfHeight;
     }
 
     /**
@@ -212,12 +259,25 @@ public class World {
     }
 
     /**
-     * Adds a robot to the world.
+     * Attempts to add a robot to the world.
+     * The robot will be placed at a free position that is not blocked by obstacles
+     * and not already occupied by another robot.
      *
-     * @param robot The robot to add.
+     * @param robot The robot to add to the world
+     * @return true if the robot was successfully added, false if no free space exists
      */
-    public synchronized void addRobot(Robot robot) {
+    public synchronized boolean addRobot(Robot robot) {
+        Optional<Position> spawn = findAvailablePosition();
+
+        if (spawn.isEmpty()) {
+            // No free positions left
+            return false;
+        }
+
+        // Assign the free position and add robot to the world
+        robot.setPosition(spawn.get());
         robots.add(robot);
+        return true;
     }
 
     /**
