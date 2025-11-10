@@ -2,7 +2,7 @@
 stages:
   - compile
   - test
-  - package-server
+  - package
   - acceptance
 
 # Global cache for Maven dependencies
@@ -44,7 +44,6 @@ run-unit-tests:
   artifacts:
     paths:
       - target/
-      -
 
 # the packaged server must be in target/ for the next job - target/robot-world-0.0.2-jar-with-dependencies.jar
 #Job: package-server
