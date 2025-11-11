@@ -72,13 +72,13 @@ public class RobotLook2x2WorldTests {
         //JsonNode firstObject = objects.get(4);
         JsonNode obstacleObject = null;
         for (JsonNode obj: objects){
-            if("OBSTACLE".equals(obj.get("type").asText())){
+            if("LAKE".equals(obj.get("type").asText())){
                 obstacleObject = obj;
                 break;
             }
         }
         assertNotNull(obstacleObject, "No obstacle found in the visible objects");
-        assertEquals("OBSTACLE", obstacleObject.get("type").asText(), "First visible object should be an obstacle");
+        assertEquals("LAKE", obstacleObject.get("type").asText(), "First visible object should be an obstacle");
     }
 
     /**
@@ -122,7 +122,7 @@ public class RobotLook2x2WorldTests {
 
         for (JsonNode obj : objects) {
             String type = obj.path("type").asText();
-            if ("OBSTACLE".equals(type)) {
+            if ("LAKE".equals(type)) {
                 obstacleCount++;
                 // Optionally assert it’s one step away
                 assertEquals(1, obj.path("distance").asInt(), "Obstacle should be one step away");

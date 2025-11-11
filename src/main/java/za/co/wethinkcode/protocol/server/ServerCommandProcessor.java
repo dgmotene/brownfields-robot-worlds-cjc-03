@@ -10,7 +10,9 @@ import za.co.wethinkcode.server.utils.PositionFinder;
 import za.co.wethinkcode.server.utils.VisionFinder;
 import za.co.wethinkcode.server.world.World;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 /**
@@ -23,7 +25,9 @@ public class ServerCommandProcessor {
     private final Gson gson = new Gson();
     private final CommandFactory commandFactory;
     // Name of the robot associated with this processor's client (if any)
-    private String associatedRobotName = null;
+//    private String associatedRobotName = null;
+    // ServerCommandProcessor.java
+    private final Set<String> associatedRobotNames = new HashSet<>();
 
     /**
      * Creates a new ServerCommandProcessor instance to handle robot and world commands.
@@ -66,12 +70,12 @@ public class ServerCommandProcessor {
         }
     }
 
-    /**
-     * Returns the robot name associated with this processor's client, or null if none.
-     */
-    public String getAssociatedRobotName() {
-        return associatedRobotName;
-    }
+//    /**
+//     * Returns the robot name associated with this processor's client, or null if none.
+//     */
+//    public String getAssociatedRobotName() {
+//        return associatedRobotName;
+//    }
 
     private final Map<String, BiFunction<String, JsonObject, String>> commandHandlers = Map.ofEntries(
             Map.entry("launch", this::processLaunchCommand),
@@ -135,9 +139,8 @@ public class ServerCommandProcessor {
             robot.setShields(shields);
             robot.setShots(shots);
             world.addRobot(robot);
+            this.associatedRobotNames.add(robotName);
 
-            // Associate this processor (and therefore the client) with the newly launched robot
-            this.associatedRobotName = robotName;
 
             return createSuccessResponse(robot);
         } catch (Exception e) {
@@ -293,5 +296,15 @@ public class ServerCommandProcessor {
         response.add("data", data);
 
         return gson.toJson(response);
+    }
+
+
+    public String getAssociatedRobotName() {
+        // For backward compatibility, return first one
+        return associatedRobotNames.isEmpty() ? null : associatedRobotNames.iterator().next();
+    }
+
+    public Set<String> getAssociatedRobotNames() {  // ← NEW METHOD
+        return new HashSet<>(associatedRobotNames);
     }
 }

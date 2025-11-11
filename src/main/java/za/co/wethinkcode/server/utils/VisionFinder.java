@@ -123,10 +123,10 @@ public class VisionFinder {
 
     private Position getNextPosition(Position current, Direction direction) {
         return switch (direction) {
-            case NORTH -> new Position(current.getX(), current.getY() - 1);
-            case EAST -> new Position(current.getX() + 1, current.getY());
-            case SOUTH -> new Position(current.getX(), current.getY() + 1);
-            case WEST -> new Position(current.getX() - 1, current.getY());
+            case NORTH -> new Position(current.getX(), current.getY() + 1);  // Y+ = North
+            case EAST  -> new Position(current.getX() + 1, current.getY());
+            case SOUTH -> new Position(current.getX(), current.getY() - 1);
+            case WEST  -> new Position(current.getX() - 1, current.getY());
         };
     }
 
