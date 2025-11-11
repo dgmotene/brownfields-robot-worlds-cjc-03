@@ -136,10 +136,11 @@ public class World {
      * @return True if the position is inside the world bounds; false otherwise.
      */
     public boolean isPositionValid(Position position) {
-        int x = position.getX();
-        int y = position.getY();
-        return x >= 0 && x < width && // 0 to width-1
-                y >= 0 && y < height; // 0 to height-1
+        int halfWidth = width / 2;
+        int halfHeight = height / 2;
+
+        return position.getX() >= -halfWidth && position.getX() <= halfWidth &&
+                position.getY() >= -halfHeight && position.getY() <= halfHeight;
     }
 
     /**
@@ -259,16 +260,15 @@ public class World {
      * @return Width in units.
      */
     public int getWidth() {
-        return width;
+        return width;  // keep as-is (2)
     }
-
     /**
      * Returns the world's height.
      *
      * @return Height in units.
      */
     public int getHeight() {
-        return height;
+        return height; // keep as-is (2)
     }
 
     /**

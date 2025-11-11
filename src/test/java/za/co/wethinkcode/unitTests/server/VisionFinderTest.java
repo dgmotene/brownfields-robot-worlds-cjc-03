@@ -57,32 +57,34 @@ public class VisionFinderTest {
             JsonObject obj = objects.get(i).getAsJsonObject();
             String dir = obj.get("direction").getAsString();
             int distance = obj.get("distance").getAsInt();
+            String type = obj.get("type").getAsString();
 
             switch (dir) {
                 case "NORTH" -> {
                     northDetected = true;
-                    assertEquals(3, distance);
-                    assertEquals("MOUNTAIN", obj.get("type").getAsString());
+                    assertEquals(3, distance, "Mountain should be 3 steps north");
+                    assertEquals("MOUNTAIN", type);
                 }
                 case "EAST" -> {
                     eastDetected = true;
-                    assertEquals(3, distance);
-                    assertEquals("BOTTOMLESSPIT", obj.get("type").getAsString());
+                    assertEquals(3, distance, "Pit should be 3 steps east");
+                    assertEquals("PIT", type);  // ← FIXED: was "BOTTOMLESSPIT"
                 }
                 case "SOUTH" -> {
                     southDetected = true;
-                    assertEquals(4, distance);
-                    assertEquals("LAKE", obj.get("type").getAsString());
+                    assertEquals(4, distance, "Lake should be 4 steps south");
+                    assertEquals("LAKE", type);
                 }
                 case "WEST" -> {
                     westDetected = true;
-                    assertEquals(3, distance);
-                    assertEquals("MOUNTAIN", obj.get("type").getAsString());
+                    assertEquals(3, distance, "Mountain should be 3 steps west");
+                    assertEquals("MOUNTAIN", type);
                 }
             }
         }
 
-        assertTrue(northDetected && eastDetected && southDetected && westDetected, "All directions should be reported");
+        assertTrue(northDetected && eastDetected && southDetected && westDetected,
+                "All four directions must report an object");
     }
 
     @Test

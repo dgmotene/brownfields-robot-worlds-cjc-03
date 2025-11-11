@@ -5,8 +5,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.util.Set;
 
 import za.co.wethinkcode.protocol.server.ServerCommandProcessor;
+import za.co.wethinkcode.server.model.Robot;
 import za.co.wethinkcode.server.world.World;
 
 /**
@@ -59,14 +61,13 @@ public class ClientHandler extends Thread {
 
     private void closeClientSocket() {
         try {
-            // If this client launched a robot, remove it from the world before closing the socket
-
-            String robotName = commandProcessor.getAssociatedRobotName();
-            if (robotName != null) {
-                // Find the robot and remove it
-                var robot = world.getRobotByName(robotName);
+            // Remove ALL robots launched by this client
+            Set<String> robotNames = commandProcessor.getAssociatedRobotNames();
+            for (String name : robotNames) {
+                Robot robot = world.getRobotByName(name);
                 if (robot != null) {
                     world.removeRobot(robot);
+                    System.out.println("Removed robot on disconnect: " + name);
                 }
             }
 
