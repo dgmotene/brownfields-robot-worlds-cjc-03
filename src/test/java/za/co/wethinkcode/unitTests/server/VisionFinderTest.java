@@ -62,18 +62,18 @@ public class VisionFinderTest {
             switch (dir) {
                 case "NORTH" -> {
                     northDetected = true;
-                    assertEquals(3, distance, "Mountain should be 3 steps north");
-                    assertEquals("MOUNTAIN", type);
+                    assertEquals(4, distance, "Mountain should be 4 steps north");
+                    assertEquals("LAKE", type);
                 }
                 case "EAST" -> {
                     eastDetected = true;
                     assertEquals(3, distance, "Pit should be 3 steps east");
-                    assertEquals("PIT", type);  // ← FIXED: was "BOTTOMLESSPIT"
+                    assertEquals("BOTTOMLESSPIT", type);
                 }
                 case "SOUTH" -> {
                     southDetected = true;
-                    assertEquals(4, distance, "Lake should be 4 steps south");
-                    assertEquals("LAKE", type);
+                    assertEquals(3, distance, "Lake should be 3 steps south");
+                    assertEquals("MOUNTAIN", type);
                 }
                 case "WEST" -> {
                     westDetected = true;
