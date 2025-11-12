@@ -32,17 +32,22 @@ public class PositionFinder {
      * @return a valid {@link Position} or {@code null} if no open position was found after 100 attempts
      */
     public Position findRandomOpenPosition() {
-        int width = world.getWidth();
-        int height = world.getHeight();
-        int attempts = 100;
+        int halfWidth = world.getWidth() / 2;
+        int halfHeight = world.getHeight() / 2;
 
-        for (int i = 0; i < attempts; i++) {
-            int x = random.nextInt(width);
-            int y = random.nextInt(height);
-            Position pos = new Position(x, y);
+        // Try center first
+        Position center = new Position(0, 0);
+        if (!isPositionOccupied(center) && world.isPositionValid(center)) {
+            return center;
+        }
 
-            if (!isPositionOccupied(pos) && world.isPositionValid(pos)) {
-                return pos;
+        // Then spiral out or just scan all
+        for (int y = -halfHeight; y <= halfHeight; y++) {
+            for (int x = -halfWidth; x <= halfWidth; x++) {
+                Position pos = new Position(x, y);
+                if (!isPositionOccupied(pos) && world.isPositionValid(pos)) {
+                    return pos;
+                }
             }
         }
         return null;

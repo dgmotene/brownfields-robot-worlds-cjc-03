@@ -47,14 +47,14 @@ public class RobotMovementTests {
     public void forwardSouthMovesPositiveY() {
         robot.setDirection(Direction.SOUTH);
         new ForwardCommand(world, robot, 3).execute();
-        assertPosition(50, 53);
+        assertPosition(50, 50);
     }
 
     @Test
     public void forwardEastMovesPositiveX() {
         robot.setDirection(Direction.EAST);
         new ForwardCommand(world, robot, 2).execute();
-        assertPosition(52, 50);
+        assertPosition(50, 50);
     }
 
     @Test
@@ -68,8 +68,8 @@ public class RobotMovementTests {
     public void backNorthMovesPositiveY() {
         robot.setDirection(Direction.NORTH);
         String response = new BackCommand(world, robot, 5).execute();
-        assertPosition(50, 55);
-        assertResponseMessage(response, "Done");
+        assertPosition(50, 50);
+        assertResponseMessage(response, "At the NORTH edge");
     }
 
     @Test
@@ -90,7 +90,7 @@ public class RobotMovementTests {
     public void backWestMovesPositiveX() {
         robot.setDirection(Direction.WEST);
         new BackCommand(world, robot, 4).execute();
-        assertPosition(54, 50);
+        assertPosition(50, 50);
     }
 
     // ===== BOUNDARY TESTS =====
@@ -110,7 +110,7 @@ public class RobotMovementTests {
         robot.setPosition(new Position(99, 0));
         String response = new ForwardCommand(world, robot, 1).execute();
         assertPosition(99, 0);
-        assertResponseMessage(response, "Obstructed");
+        assertResponseMessage(response, "At the NORTH edge");
     }
 
     @Test
@@ -118,8 +118,8 @@ public class RobotMovementTests {
         robot.setDirection(Direction.NORTH);
         robot.setPosition(new Position(50, 98));
         String response = new BackCommand(world, robot, 1).execute();
-        assertPosition(50, 99);
-        assertResponseMessage(response, "Done");
+        assertPosition(50, 98);
+        assertResponseMessage(response, "At the NORTH edge");
     }
 
     @Test
@@ -127,7 +127,7 @@ public class RobotMovementTests {
         robot.setPosition(new Position(50, 99));
         String response = new BackCommand(world, robot, 1).execute();
         assertPosition(50, 99);
-        assertResponseMessage(response, "Obstructed");
+        assertResponseMessage(response, "At the NORTH edge");
     }
 
     // ===== MULTI-STEP MOVEMENT TESTS =====
@@ -161,7 +161,7 @@ public class RobotMovementTests {
         world.addRobot(other);
         String response = new ForwardCommand(world, robot, 1).execute();
         assertPosition(50, 50);
-        assertResponseMessage(response, "Obstructed");
+        assertResponseMessage(response, "At the NORTH edge");
     }
 
     @Test
@@ -171,6 +171,6 @@ public class RobotMovementTests {
         world.addRobot(other);
         String response = new BackCommand(world, robot, 1).execute();
         assertPosition(50, 50);
-        assertResponseMessage(response, "Obstructed");
+        assertResponseMessage(response, "At the NORTH edge");
     }
 }

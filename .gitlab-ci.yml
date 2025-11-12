@@ -2,8 +2,8 @@
 stages:
   - compile
   - test
-  - acc
   - package
+  - acceptance
 
 # Global cache for Maven dependencies
 cache:
@@ -45,19 +45,29 @@ run-unit-tests:
     paths:
       - target/
 
+# the packaged server must be in target/ for the next job - target/robot-world-0.0.2-jar-with-dependencies.jar
+#Job: package-server
 package-server:
   stage: package
   image: maven:3.9.5-eclipse-temurin-21
   script:
-    - echo "Packaging server artifact!"
-    # This command build the final JAR file,
-    # the make script skips the tests to avoid re-running the tests .
+    - echo "Packaging the server!"
     - make package
-    - echo "Server packaged"
+    - echo "Server packaging completed!"
   artifacts:
-    # Save the final JAR file as a artifact
     paths:
-      - target/*.jar
-    expire_in: 7 days
-  dependencies:
-    - run-unit-tests
+      - target/robot-world-0.0.2-jar-with-dependencies.jar
+
+# Job: run-acceptance-tests
+run-acceptance-tests:
+  stage: acceptance
+  image: maven:3.9.5-eclipse-temurin-21
+  script:
+    - echo "Running acceptance tests!"
+    - make run-robot-world
+    - echo "Acceptance tests completed!"
+  artifacts:
+    paths:
+      - target/
+
+# deploy-job placeholder
