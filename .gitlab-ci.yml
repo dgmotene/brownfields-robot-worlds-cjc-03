@@ -63,11 +63,11 @@ run-acceptance-tests:
   stage: acceptance
   image: maven:3.9.5-eclipse-temurin-21
   script:
-    - echo "Running acceptance tests!"
-    - make run-robot-world
+    - echo "Running acceptance tests using docker image!"
+    - make run
     - echo "Acceptance tests completed!"
   artifacts:
     paths:
       - target/
 
-# deploy-job placeholder
+# deploy-job: Package the server for release
