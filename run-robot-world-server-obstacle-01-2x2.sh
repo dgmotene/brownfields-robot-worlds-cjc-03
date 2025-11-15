@@ -6,7 +6,7 @@ if [ -z "$JAR" ]; then
     exit 1
 fi
 echo "Starting RobotWorldServer: 2x2 world with obstacle at (0,1)..."
-java -jar "$JAR" -s 2 -o "0,1" &
+java -jar "$JAR" -p 5050 -s 2 -o "0,1" &
 SERVER_PID=$!
 echo $SERVER_PID > /tmp/robot-world-server-obstacle-01-2x2.pid
 sleep 2 # Adjust as needed for server startup
