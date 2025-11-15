@@ -4,6 +4,7 @@ stages:
   - test
   - package
   - acceptance
+  - docker
 
 # Global cache for Maven dependencies
 cache:
@@ -15,13 +16,16 @@ cache:
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
-before_script:
-  - echo "Global environment setup..."
-  - apt-get update -qq && apt-get install -y make
-  - echo "Environment ready!"
+# Global before_script for Maven jobs
+.default-maven-before-script: &maven_before
+  before_script:
+    - echo "Setting up Maven job environment..."
+    - apt-get update -qq && apt-get install -y make
+    - echo "Environment ready!"
 
 # Job: Compile
 compile:
+  <<: *maven_before
   stage: compile
   image: maven:3.9.5-eclipse-temurin-21
   script:
@@ -34,7 +38,8 @@ compile:
       - target/
 
 # Job: run-unit-tests
-run-unit-tests:
+unit-tests:
+  <<: *maven_before
   stage: test
   image: maven:3.9.5-eclipse-temurin-21
   script:
@@ -48,6 +53,7 @@ run-unit-tests:
 # the packaged server must be in target/ for the next job - target/robot-world-0.0.2-jar-with-dependencies.jar
 #Job: package-server
 package-server:
+  <<: *maven_before
   stage: package
   image: maven:3.9.5-eclipse-temurin-21
   script:
@@ -59,15 +65,33 @@ package-server:
       - target/robot-world-0.0.2-jar-with-dependencies.jar
 
 # Job: run-acceptance-tests
-run-acceptance-tests:
+acceptance-tests:
+  <<: *maven_before
   stage: acceptance
   image: maven:3.9.5-eclipse-temurin-21
   script:
-    - echo "Running acceptance tests using docker image!"
-    - make run
+    - echo "Running acceptance test..."
+    - make run-all-robot-world
     - echo "Acceptance tests completed!"
-  artifacts:
-    paths:
-      - target/
+  needs:
+    - package-server
+
+# Job: build docker image once using make image
+build-image:
+  stage: docker
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script: []
+  script:
+    - echo "Building Docker image..."
+    - docker buildx build --provenance=false -t $CI_REGISTRY_IMAGE:latest .
+    - echo "Logging into GitLab registry..."
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - docker push $CI_REGISTRY_IMAGE:latest
+    - echo "Docker image built and pushed!"
+  needs:
+    - acceptance-tests
+
 
 # deploy-job: Package the server for release
