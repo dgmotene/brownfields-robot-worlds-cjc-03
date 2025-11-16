@@ -71,7 +71,10 @@ acceptance-tests:
   image: maven:3.9.5-eclipse-temurin-21
   script:
     - echo "Running acceptance test..."
-    - make run-all-robot-world
+    - make run-robot-world-obstacle-1x1
+    - make run-robot-world-no-obstacle-2x2
+    - make run-robot-world-obstacle-2x2
+    - make run-robot-world-obstacle-01-2x2
     - echo "Acceptance tests completed!"
   needs:
     - package-server
@@ -90,6 +93,8 @@ build-image:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker push $CI_REGISTRY_IMAGE:latest
     - echo "Docker image built and pushed!"
+  dependencies:
+    - package-server
   needs:
     - acceptance-tests
 
