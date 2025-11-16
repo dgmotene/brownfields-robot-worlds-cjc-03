@@ -95,8 +95,7 @@ build-image:
     - echo "Docker image built and pushed!"
   dependencies:
     - package-server
-  needs:
-    - acceptance-tests
+
 
 
 # deploy-job: Package the server for release
