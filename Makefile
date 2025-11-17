@@ -211,28 +211,28 @@ run: run-1x1 run-2x2-no run-2x2-obstacle-11 run-2x2-obstacle-01
 # ------------------- Run server with world config ---------------
 # 1x1 obstacle world
 run-1x1:
-	docker run --name rw-1x1 -p 5050:5050 $(IMAGE):$(TAG) -s 1
+	docker run -d --name rw-1x1 -p 5050:5050 $(IMAGE):$(TAG) -s 1
 	@sleep 2
 	$(MAKE) _run-tests TESTS="MoveForwardTests LaunchRobotTests RobotLookTests RobotStateTests"
 	-docker stop rw-1x1 && docker rm rw-1x1
 
 # 2x2 no obstacle
 run-2x2-no:
-	docker run --name rw-2x2-no -p 5050:5050 $(IMAGE):$(TAG) -s 2
+	docker run -d --name rw-2x2-no -p 5050:5050 $(IMAGE):$(TAG) -s 2
 	@sleep 2
 	$(MAKE) _run-tests TESTS="LaunchRobot2x2WorldTests"
 	-docker stop rw-2x2-no && docker rm rw-2x2-no
 
 # 2x2 obstacle at (1,1)
 run-2x2-obstacle-11:
-	docker run --name rw-2x2-11 -p 5050:5050 $(IMAGE):$(TAG) -s 2 -o 1,1
+	docker run -d --name rw-2x2-11 -p 5050:5050 $(IMAGE):$(TAG) -s 2 -o 1,1
 	@sleep 2
 	$(MAKE) _run-tests TESTS="LaunchRobot2x2WithObstacleTests"
 	-docker stop rw-2x2-11 && docker rm rw-2x2-11
 
 # 2x2 obstacle at (0,1)
 run-2x2-obstacle-01:
-	docker run --name rw-2x2-01 -p 5050:5050 $(IMAGE):$(TAG) -s 2 -o 0,1
+	docker run -d --name rw-2x2-01 -p 5050:5050 $(IMAGE):$(TAG) -s 2 -o 0,1
 	@sleep 2
 	$(MAKE) _run-tests TESTS="RobotLook2x2WorldTests"
 	-docker stop rw-2x2-01 && docker rm rw-2x2-01
