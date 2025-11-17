@@ -1,8 +1,8 @@
 # ---- Base image -------------------------------------------------
-FROM eclipse-temurin:11-jre-alpine
+FROM eclipse-temurin:21
 
 # ---- Copy the fat-jar (built by Maven) --------------------------
-ADD target/robot-worlds-*-jar-with-dependencies.jar /app/robot-worlds.jar
+COPY target/robot-world-0.0.2-jar-with-dependencies.jar /app/robot-worlds.jar
 
 # ---- Working directory -------------------------------------------
 WORKDIR /app
@@ -11,4 +11,4 @@ WORKDIR /app
 EXPOSE 5050
 
 # ---- Default entrypoint (the jar is always the same) ------------
-ENTRYPOINT ["java", "-jar", "robot-worlds.jar"]
+ENTRYPOINT ["java", "-jar", "robot-worlds.jar","-p","5050"]
