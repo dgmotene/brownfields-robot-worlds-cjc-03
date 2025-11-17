@@ -5,6 +5,7 @@ stages:
   - package
   - acceptance
   - docker
+  - release
 
 # Global cache for Maven dependencies
 cache:
@@ -96,7 +97,28 @@ build-image:
   dependencies:
     - package-server
 
-
-
-
 # deploy-job: Package the server for release
+release:
+  stage: release
+  image: alpine:latest
+  needs:
+    - build-image
+  rules:
+    - when: always
+  before_script:
+    - apk add --no-cache curl jq git
+    - git fetch --tags
+  script:
+    - |
+      echo "Starting release job on branch: $CI_COMMIT_BRANCH"
+      export RELEASE_VERSION="test-${CI_COMMIT_BRANCH}-${CI_COMMIT_SHORT_SHA}"
+      echo "Release Version: $RELEASE_VERSION"
+      git config user.email "ci@example.com"
+      git config user.name "Gitlab CI"
+      git tag -a "$RELEASE_VERSION" -m "Test release from branch $CI_COMMIT_BRANCH"
+      git push https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git --tags
+      curl --request POST \
+      --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+      --header "Content-Type: application/json" \
+      --data "{\"name\": \"Release $RELEASE_VERSION\",\"tag_name\": \"$RELEASE_VERSION\", \"description\": \"Automated test release from branch $CI_COMMIT_BRANCH.\"}" \
+      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases"
