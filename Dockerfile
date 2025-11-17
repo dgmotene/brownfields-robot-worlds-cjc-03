@@ -1,12 +1,14 @@
-FROM eclipse-temurin:21-jre-alpine
+# ---- Base image -------------------------------------------------
+FROM eclipse-temurin:21
 
+# ---- Copy the fat-jar (built by Maven) --------------------------
+COPY target/robot-world-0.0.2-jar-with-dependencies.jar /app/robot-worlds.jar
+
+# ---- Working directory -------------------------------------------
 WORKDIR /app
 
-# Add the fat jar
-ARG JAR=target/robot-world-0.0.2-jar-with-dependencies.jar
-COPY ${JAR} /app/robot-world-0.0.2-jar
-
-# Expose the required port INSIDE the container
+# ---- Expose the server port --------------------------------------
 EXPOSE 5050
 
-ENTRYPOINT ["java", "-jar", "/app/robot-world-0.0.2-jar", "-p", "5050"]
+# ---- Default entrypoint (the jar is always the same) ------------
+ENTRYPOINT ["java", "-jar", "robot-worlds.jar","-p","5050"]

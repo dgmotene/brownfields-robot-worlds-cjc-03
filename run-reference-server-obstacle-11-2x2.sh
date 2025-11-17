@@ -1,6 +1,6 @@
 #!/bin/bash
 JAR="libs/reference-server-0.2.3.jar"
-PORT=5000
+PORT=5050
 SIZE=2
 OBSTACLE="1,1"
 
