@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import za.co.wethinkcode.server.commands.Command;
 import za.co.wethinkcode.server.world.World;
 import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.client.commands.StateCommand;
 
 /**
  * ReloadCommand allows a robot to reload its weapon.
