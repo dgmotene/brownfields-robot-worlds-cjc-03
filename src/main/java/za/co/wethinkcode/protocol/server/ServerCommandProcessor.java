@@ -114,7 +114,7 @@ public class ServerCommandProcessor {
             }
 
             JsonArray args = request.getAsJsonArray("arguments");
-            if (args.size() < 1) {
+            if (args.isEmpty()) {
                 return createErrorResponse("Launch requires make");
             }
 
@@ -221,7 +221,7 @@ public class ServerCommandProcessor {
         }
 
         JsonArray args = request.getAsJsonArray("arguments");
-        if (args.size() < 1) {
+        if (args.isEmpty()) {
             return createErrorResponse("Turn requires direction argument");
         }
 

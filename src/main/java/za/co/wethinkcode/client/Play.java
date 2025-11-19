@@ -1,6 +1,15 @@
 package za.co.wethinkcode.client;
 
-import com.google.gson.*;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import za.co.wethinkcode.client.utils.Label;
+import za.co.wethinkcode.client.utils.RobotMake;
+import za.co.wethinkcode.client.utils.RobotName;
+import za.co.wethinkcode.client.utils.ServerIp;
+import za.co.wethinkcode.client.utils.ServerPort;
+import za.co.wethinkcode.client.utils.UserCommand;
 import za.co.wethinkcode.protocol.client.CommandProcessor;
 import za.co.wethinkcode.client.connection.ClientConnection;
 import za.co.wethinkcode.client.robots.Robot;
@@ -19,7 +28,7 @@ public class Play {
     private final RobotMaker robotMaker;
     private final ClientConnection clientConnection;
     private final CommandProcessor commandProcessor;
-    private String currentRobotName;
+    private RobotName currentRobotName;
 
     // ANSI escape codes for terminal color output
     private static final String RESET = "\u001B[0m";
@@ -70,18 +79,19 @@ public class Play {
 
     private void connectToServer() {
         System.out.println(BOLD + "\n🔌 Connect to Server" + RESET);
-        String ip = prompt(" IP [localhost]: ", "localhost");
-        int port = promptPort(" Port [5000]: ", 5000);
 
-        if (clientConnection.connect(ip, port)) {
+        ServerIp ip = new ServerIp(prompt(new Label(" IP [localhost]: "), "localhost"));
+        ServerPort port = new ServerPort(promptPort(" Port [5000]: ", 5000));
+
+        if (clientConnection.connect(ip.value(), port.value())) {
             System.out.println(GREEN + " ✅ Connected successfully!" + RESET);
         } else {
             System.out.println(RED + " ❌ Failed to connect." + RESET);
         }
     }
 
-    private String prompt(String label, String defaultVal) {
-        System.out.print(label);
+    private String prompt(Label label, String defaultVal) {
+        System.out.print(label.value());
         String input = scanner.nextLine().trim();
         return input.isEmpty() ? defaultVal : input;
     }
@@ -101,35 +111,37 @@ public class Play {
 
     private void deployRobot() {
         System.out.println(BOLD + "\n🤖 Deploy Your Robot" + RESET);
-        Robot robot = createRobot();
-        currentRobotName = robot.getName();
-        commandProcessor.setRobotDetails(robot.getMake(), robot.getName());
 
-        System.out.println(GREEN + " ✅ Robot '" + robot.getName() + "' is ready." + RESET);
+        Robot robot = createRobot();
+        currentRobotName = new RobotName(robot.getName());
+
+        commandProcessor.setRobotDetails(
+                robot.getMake(),
+                currentRobotName.value()
+        );
+
+        System.out.println(GREEN + " ✅ Robot '" + currentRobotName.value() + "' is ready." + RESET);
         printCommandList();
     }
 
     private Robot createRobot() {
-        String name = promptRobotName();
-        String make = promptRobotMake();
-        return robotMaker.createRobot(name, make);
+        RobotName name = promptRobotName();
+        RobotMake make = promptRobotMake();
+        return robotMaker.createRobot(name.value(), make.value());
     }
 
-    private String promptRobotName() {
+    private RobotName promptRobotName() {
         while (true) {
             System.out.print(" Robot name (no spaces): ");
-            String name = scanner.nextLine().trim();
-            if (name.isEmpty()) {
-                System.out.println(RED + " Name can't be empty." + RESET);
-            } else if (name.contains(" ")) {
-                System.out.println(RED + " Name must not contain spaces." + RESET);
-            } else {
-                return name;
+            try {
+                return new RobotName(scanner.nextLine().trim());
+            } catch (IllegalArgumentException e) {
+                System.out.println(RED + " " + e.getMessage() + RESET);
             }
         }
     }
 
-    private String promptRobotMake() {
+    private RobotMake promptRobotMake() {
         String[] makes = robotMaker.getStandardMakes();
         System.out.println(" Available Models:");
         for (int i = 0; i < makes.length; i++) {
@@ -142,9 +154,10 @@ public class Play {
             try {
                 int choice = input.isEmpty() ? 1 : Integer.parseInt(input);
                 if (choice >= 1 && choice <= makes.length) {
-                    return makes[choice - 1];
+                    return new RobotMake(makes[choice - 1]);
                 }
             } catch (NumberFormatException ignored) {}
+
             System.out.println(RED + " Invalid choice. Try again." + RESET);
         }
     }
@@ -180,7 +193,9 @@ public class Play {
     }
 
     private void processCommand(String input) {
-        String json = commandProcessor.convertToJsonCommand(input);
+        UserCommand command = new UserCommand(input);
+
+        String json = commandProcessor.convertToJsonCommand(command.value());
 
         if (json == null || json.contains("\"result\":\"ERROR\"")) {
             System.out.println(RED + " Invalid command format." + RESET);
@@ -197,57 +212,80 @@ public class Play {
         }
     }
 
-
     private void displayJsonResponse(String jsonResponse) {
         try {
             JsonObject response = JsonParser.parseString(jsonResponse).getAsJsonObject();
-            String result = response.get("result").getAsString();
-            String resultColor = result.equalsIgnoreCase("OK") ? GREEN : RED;
 
-            System.out.println(resultColor + " ▶ Result: " + result + RESET);
+            printResult(response);
+            printData(response);
+            printRobotState(response);
 
-            if (response.has("data")) {
-                JsonObject data = response.getAsJsonObject("data");
-                System.out.println(BOLD + "\n📦 Data:" + RESET);
-
-                // Handle regular data fields
-                for (String key : data.keySet()) {
-                    if (!key.equals("state")) {
-                        System.out.printf("  %s%s:%s %s%s%s%n",
-                                WHITE, key, RESET,
-                                CYAN, data.get(key), RESET);
-                    }
-                }
-
-                // Special handling for state in data (hit robot's state)
-                if (data.has("state")) {
-                    JsonObject state = data.getAsJsonObject("state");
-                    System.out.println(YELLOW + "\n💥 Hit Robot State:" + RESET);
-                    prettyPrintState(state);
-                }
-
-                if (data.has("objects")) {
-                    JsonArray objects = data.getAsJsonArray("objects");
-                    System.out.println(YELLOW + "\n🧱 Nearby Objects:" + RESET);
-                    for (JsonElement obj : objects) {
-                        JsonObject o = obj.getAsJsonObject();
-                        System.out.printf("  → %s%s%s | %s%s%s | %s%d%s%n",
-                                CYAN, o.get("direction").getAsString(), RESET,
-                                CYAN, o.get("type").getAsString(), RESET,
-                                CYAN, o.get("distance").getAsInt(), RESET);
-                    }
-                }
-            }
-
-            if (response.has("state")) {
-                JsonObject state = response.getAsJsonObject("state");
-                System.out.println(BOLD + "\n🧠 Robot State:" + RESET);
-                prettyPrintState(state);
-            }
         } catch (Exception e) {
-            System.out.println(RED + " ⚠ Could not parse response:" + RESET);
-            System.out.println(jsonResponse);
+            printParseError(jsonResponse);
         }
+    }
+
+    private void printResult(JsonObject response) {
+        String result = response.get("result").getAsString();
+        String resultColor = result.equalsIgnoreCase("OK") ? GREEN : RED;
+        System.out.println(resultColor + " ▶ Result: " + result + RESET);
+    }
+
+    private void printData(JsonObject response) {
+        if (!response.has("data")) return;
+
+        JsonObject data = response.getAsJsonObject("data");
+        System.out.println(BOLD + "\n📦 Data:" + RESET);
+
+        printRegularFields(data);
+        printHitRobotState(data);
+        printNearbyObjects(data);
+    }
+
+    private void printRegularFields(JsonObject data) {
+        for (String key : data.keySet()) {
+            if (key.equals("state")) continue;
+
+            System.out.printf("  %s%s:%s %s%s%s%n",
+                    WHITE, key, RESET,
+                    CYAN, data.get(key), RESET);
+        }
+    }
+
+    private void printHitRobotState(JsonObject data) {
+        if (!data.has("state")) return;
+
+        JsonObject state = data.getAsJsonObject("state");
+        System.out.println(YELLOW + "\n💥 Hit Robot State:" + RESET);
+        prettyPrintState(state);
+    }
+
+    private void printNearbyObjects(JsonObject data) {
+        if (!data.has("objects")) return;
+
+        JsonArray objects = data.getAsJsonArray("objects");
+
+        System.out.println(YELLOW + "\n🧱 Nearby Objects:" + RESET);
+        for (JsonElement obj : objects) {
+            JsonObject o = obj.getAsJsonObject();
+            System.out.printf("  → %s%s%s | %s%s%s | %s%d%s%n",
+                    CYAN, o.get("direction").getAsString(), RESET,
+                    CYAN, o.get("type").getAsString(), RESET,
+                    CYAN, o.get("distance").getAsInt(), RESET);
+        }
+    }
+
+    private void printRobotState(JsonObject response) {
+        if (!response.has("state")) return;
+
+        JsonObject state = response.getAsJsonObject("state");
+        System.out.println(BOLD + "\n🧠 Robot State:" + RESET);
+        prettyPrintState(state);
+    }
+
+    private void printParseError(String jsonResponse) {
+        System.out.println(RED + " ⚠ Could not parse response:" + RESET);
+        System.out.println(jsonResponse);
     }
 
     private void prettyPrintState(JsonObject state) {
@@ -291,7 +329,7 @@ public class Play {
      */
 
     public String getCurrentRobotName() {
-        return currentRobotName;
+        return currentRobotName.value();
     }
 
     /**
