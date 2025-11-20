@@ -72,10 +72,11 @@ public class DatabaseManager {
 
         //Save world size
         try (PreparedStatement preparedStatement = connection.prepareStatement(
-                "INSERT INTO world (width, height) VALUES (?,?)",
+                "INSERT INTO world (width, height, name) VALUES (?,?,?)",
                 Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setInt(1, world.getWidth());
             preparedStatement.setInt(2, world.getHeight());
+            preparedStatement.setString(3, World.getName());
             preparedStatement.executeUpdate();
 
             //Get generated world ID
