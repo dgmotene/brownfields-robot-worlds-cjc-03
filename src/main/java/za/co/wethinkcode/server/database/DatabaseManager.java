@@ -2,21 +2,19 @@ package za.co.wethinkcode.server.database;
 
 import za.co.wethinkcode.server.world.World;
 import za.co.wethinkcode.server.world.obstacles.Obstacle;
-import za.co.wethinkcode.server.world.obstacles.Pit;
-import za.co.wethinkcode.server.world.WorldConfig;
 
-
-import java.sql.*;
-import java.util.List;
-import java.util.ArrayList;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
 //minimal implementation with connection management and methods to clear and save world data
 public class DatabaseManager {
     private static final String DB_URL = "jdbc:sqlite:database/robotworld.db";
 
     private Connection connection;
-
-    private Integer worldIdCache = null;
 
     public DatabaseManager() {
         loadDriver();
@@ -71,15 +69,14 @@ public class DatabaseManager {
     // Save world data - example method stub
     // You will need to implement actual logic to save the world and obstacles etc.
     public void saveWorld(World world) throws SQLException {
-        //eg: clear old data first
-        clearWorldData();
 
         //Save world size
         try (PreparedStatement preparedStatement = connection.prepareStatement(
-                "INSERT INTO world (width, height) VALUES (?,?)",
+                "INSERT INTO world (width, height, name) VALUES (?,?,?)",
                 Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setInt(1, world.getWidth());
             preparedStatement.setInt(2, world.getHeight());
+            preparedStatement.setString(3, World.getName());
             preparedStatement.executeUpdate();
 
             //Get generated world ID
@@ -108,28 +105,4 @@ public class DatabaseManager {
             ps.executeUpdate();
         }
     }
-
-    public World getWorld() throws SQLException {
-        String sql = "SELECT id, width, height FROM world LIMIT 1";
-
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-
-            if (rs.next()) {
-                int width = rs.getInt("width");
-                int height = rs.getInt("height");
-
-                // use the new constructor
-                World world = new World(width, height);
-
-                // store worldId temporarily (we will use it inside restoreWorld)
-                worldIdCache = rs.getInt("id");
-
-                return world;
-            }
-            return null;
-        }
-    }
-
-
 }

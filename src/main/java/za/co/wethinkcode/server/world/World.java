@@ -21,6 +21,7 @@ import za.co.wethinkcode.server.world.obstacles.Pit;
  * visibility.
  */
 public class World {
+    private String name;
     private final int width;
     private final int height;
     private final int visibilityRange;
@@ -33,6 +34,7 @@ public class World {
     private final Random random = new Random();
 
     public World(WorldConfig worldConfig) {
+        this.name = worldConfig.getName();
         this.width = worldConfig.getWidth();
         this.height = worldConfig.getHeight();
         this.visibilityRange = worldConfig.getVisibilityRange();
