@@ -1,6 +1,7 @@
 package za.co.wethinkcode.server;
 
 import za.co.wethinkcode.protocol.server.CommandFactory;
+import za.co.wethinkcode.server.database.DatabaseManager;
 import za.co.wethinkcode.server.world.World;
 
 import java.util.Scanner;
@@ -12,6 +13,8 @@ import java.util.Scanner;
 public class ServerConsole {
     private final Scanner scanner;
     private final CommandFactory commandFactory;
+    private DatabaseManager db = new DatabaseManager();
+
     private boolean isRunning;
 
     // ANSI formatting
@@ -67,8 +70,19 @@ public class ServerConsole {
             case "robots":
                 System.out.println(commandFactory.createRobotsCommand().display());
                 break;
+            case "save":
+                handleSave();
             default:
                 System.out.println(RED + " ❌ Unknown command. Type 'help' for available commands." + RESET);
+        }
+    }
+
+    private void handleSave() {
+        try {
+            db.saveWorld(commandFactory.world());
+            System.out.println(GREEN + "✅ World saved successfully." + RESET);
+        } catch (Exception e) {
+            System.out.println(RED + "❌ Failed to save world: " + e.getMessage() + RESET);
         }
     }
 
@@ -85,5 +99,6 @@ public class ServerConsole {
         System.out.println(" robots  - List all active robots");
         System.out.println(" quit    - Disconnect all and shut down");
         System.out.println(" help    - Show this help message");
+        System.out.println(" save    - Save world state into the database");
     }
 }
