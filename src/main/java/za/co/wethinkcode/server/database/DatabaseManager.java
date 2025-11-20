@@ -16,6 +16,8 @@ public class DatabaseManager {
 
     private Connection connection;
 
+    private Integer worldIdCache = null;
+
     public DatabaseManager() {
         loadDriver();
         connect();
@@ -105,4 +107,27 @@ public class DatabaseManager {
             ps.executeUpdate();
         }
     }
+
+    public World getWorld() throws SQLException {
+        String sql = "SELECT id, width, height FROM world LIMIT 1";
+
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            if (rs.next()) {
+                int width = rs.getInt("width");
+                int height = rs.getInt("height");
+
+                // use the new constructor
+                World world = new World(width, height);
+
+                // store worldId temporarily (we will use it inside restoreWorld)
+                worldIdCache = rs.getInt("id");
+
+                return world;
+            }
+            return null;
+        }
+    }
+
 }
