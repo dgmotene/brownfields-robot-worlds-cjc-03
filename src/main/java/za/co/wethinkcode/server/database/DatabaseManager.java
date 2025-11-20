@@ -2,9 +2,13 @@ package za.co.wethinkcode.server.database;
 
 import za.co.wethinkcode.server.world.World;
 import za.co.wethinkcode.server.world.obstacles.Obstacle;
-import za.co.wethinkcode.server.world.obstacles.Pit;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
 //minimal implementation with connection management and methods to clear and save world data
 public class DatabaseManager {
@@ -65,8 +69,6 @@ public class DatabaseManager {
     // Save world data - example method stub
     // You will need to implement actual logic to save the world and obstacles etc.
     public void saveWorld(World world) throws SQLException {
-        //eg: clear old data first
-        clearWorldData();
 
         //Save world size
         try (PreparedStatement preparedStatement = connection.prepareStatement(
