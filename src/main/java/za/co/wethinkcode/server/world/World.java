@@ -54,6 +54,27 @@ public class World {
         }
     }
 
+    private int id;
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public World(int width, int height) {
+        this.width = width;
+        this.height = height;
+
+        // default values because DB does not store these yet
+        this.visibilityRange = 10;
+        this.maxShieldStrength = 5;
+        this.reloadTime = 5;
+        this.repairTime = 5;
+        this.maxShots = 10;
+
+        this.obstacles = new ArrayList<>();
+        this.robots = new ArrayList<>();
+    }
+
+
     private void generateObstacles(int mountains, int lakes, int pits) {// generates each obs
         Set<Position> occupiedPositions = new HashSet<>();
 
