@@ -102,8 +102,6 @@ public class WorldConfig {
      *
      * @return World configs as integers.
      */
-    public String getName() { return name;}
-
     public int getWidth() {
         return Integer.parseInt(properties.getProperty("WORLD_WIDTH"));
     }
