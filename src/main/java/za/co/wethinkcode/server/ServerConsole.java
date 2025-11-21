@@ -2,6 +2,7 @@ package za.co.wethinkcode.server;
 
 import za.co.wethinkcode.protocol.server.CommandFactory;
 import za.co.wethinkcode.server.database.DatabaseManager;
+import za.co.wethinkcode.server.database.repository.WorldRepository;
 import za.co.wethinkcode.server.world.World;
 
 import java.util.Scanner;
@@ -13,7 +14,7 @@ import java.util.Scanner;
 public class ServerConsole {
     private final Scanner scanner;
     private final CommandFactory commandFactory;
-    private DatabaseManager db = new DatabaseManager();
+    private final WorldRepository worldRepository;
 
     private boolean isRunning;
 
@@ -32,9 +33,10 @@ public class ServerConsole {
      * @param scanner the Scanner used for reading input from the command line
      * @param world   the World object representing the server's game world
      */
-    public ServerConsole(Scanner scanner, World world) {
+    public ServerConsole(Scanner scanner, World world, WorldRepository worldRepository) {
         this.scanner = scanner;
         this.commandFactory = new CommandFactory(world);
+        this.worldRepository = worldRepository;
         this.isRunning = true;
     }
 
@@ -71,15 +73,17 @@ public class ServerConsole {
                 System.out.println(commandFactory.createRobotsCommand().display());
                 break;
             case "save":
-                handleSave();
+                handleSaveRobotWorldState();
+                break;
             default:
                 System.out.println(RED + " ❌ Unknown command. Type 'help' for available commands." + RESET);
         }
     }
 
-    private void handleSave() {
+    // Will handle saving of the world state, the size, obstacles, pits and mines into the database.
+    private void handleSaveRobotWorldState() {
         try {
-            db.saveWorld(commandFactory.world());
+            worldRepository.saveWorld(commandFactory.world());
             System.out.println(GREEN + "✅ World saved successfully." + RESET);
         } catch (Exception e) {
             System.out.println(RED + "❌ Failed to save world: " + e.getMessage() + RESET);

@@ -92,4 +92,12 @@ public abstract class Obstacle {
      * @return A string representing the obstacle type.
      */
     public abstract String getType();
+
+    /**
+     * Indicates whether this obstacle kills a robot on contact.
+     * Defaults to false. Deadly obstacles (e.g. Pit, Mine) override this.
+     */
+    public boolean isDeadly() {
+        return false;
+    }
 }
