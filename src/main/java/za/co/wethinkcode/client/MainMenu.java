@@ -2,6 +2,7 @@ package za.co.wethinkcode.client;
 
 import za.co.wethinkcode.server.ServerConsole;
 import za.co.wethinkcode.server.database.DatabaseManager;
+import za.co.wethinkcode.server.database.RepositoryFactory;
 import za.co.wethinkcode.server.database.dao.MineDao;
 import za.co.wethinkcode.server.database.dao.ObstacleDao;
 import za.co.wethinkcode.server.database.dao.PitDao;
@@ -191,15 +192,7 @@ public class MainMenu {
                     }
                 }).start();
 
-                Connection connection = DatabaseManager.getInstance().getConnection();
-
-                WorldRepository repo = new WorldRepository(
-                        new WorldDaoImplementation(connection),
-                        new ObstacleDaoImplementation(connection),
-                        new PitDaoImplementation(connection),
-                        new MineDaoImplementation(connection)
-                );
-
+                WorldRepository repo = RepositoryFactory.createWorldRepository();
                 new ServerConsole(new Scanner(System.in), world, repo).start();
             } else {
                 new MainMenu(new Scanner(System.in)).start();

@@ -1,6 +1,7 @@
 package za.co.wethinkcode.server;
 
 import za.co.wethinkcode.server.database.DatabaseManager;
+import za.co.wethinkcode.server.database.RepositoryFactory;
 import za.co.wethinkcode.server.database.dao.sqlite.MineDaoImplementation;
 import za.co.wethinkcode.server.database.dao.sqlite.ObstacleDaoImplementation;
 import za.co.wethinkcode.server.database.dao.sqlite.PitDaoImplementation;
@@ -67,15 +68,7 @@ public class RobotWorldServer {
             if (!Arrays.asList(args).contains("nogui")) {
 
                 // Build database connection
-                Connection connection = DatabaseManager.getInstance().getConnection();
-
-                // Create the repository
-                WorldRepository repo = new WorldRepository(
-                        new WorldDaoImplementation(connection),
-                        new ObstacleDaoImplementation(connection),
-                        new PitDaoImplementation(connection),
-                        new MineDaoImplementation(connection)
-                );
+                WorldRepository repo = RepositoryFactory.createWorldRepository();
                 new ServerConsole(new Scanner(System.in), world, repo).start();
             }
 
