@@ -1,5 +1,11 @@
 package za.co.wethinkcode.server;
 
+import za.co.wethinkcode.server.database.DatabaseManager;
+import za.co.wethinkcode.server.database.dao.sqlite.MineDaoImplementation;
+import za.co.wethinkcode.server.database.dao.sqlite.ObstacleDaoImplementation;
+import za.co.wethinkcode.server.database.dao.sqlite.PitDaoImplementation;
+import za.co.wethinkcode.server.database.dao.sqlite.WorldDaoImplementation;
+import za.co.wethinkcode.server.database.repository.WorldRepository;
 import za.co.wethinkcode.server.handler.ClientHandler;
 import za.co.wethinkcode.server.world.World;
 import za.co.wethinkcode.server.world.WorldConfig;
@@ -7,6 +13,7 @@ import za.co.wethinkcode.server.world.WorldConfig;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.sql.Connection;
 import java.util.Arrays;
 import java.util.Scanner;
 
@@ -58,7 +65,18 @@ public class RobotWorldServer {
 
             // Launch console unless explicitly told not to
             if (!Arrays.asList(args).contains("nogui")) {
-                new ServerConsole(new Scanner(System.in), world).start();
+
+                // Build database connection
+                Connection connection = DatabaseManager.getInstance().getConnection();
+
+                // Create the repository
+                WorldRepository repo = new WorldRepository(
+                        new WorldDaoImplementation(connection),
+                        new ObstacleDaoImplementation(connection),
+                        new PitDaoImplementation(connection),
+                        new MineDaoImplementation(connection)
+                );
+                new ServerConsole(new Scanner(System.in), world, repo).start();
             }
 
         } catch (Exception e) {

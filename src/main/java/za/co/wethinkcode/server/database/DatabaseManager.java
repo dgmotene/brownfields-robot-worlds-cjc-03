@@ -1,8 +1,11 @@
 package za.co.wethinkcode.server.database;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  * Manages the database connection by loading the driver, opening the connection,
@@ -11,11 +14,20 @@ import java.sql.SQLException;
  */
 public class DatabaseManager {
     private static final String DB_URL = "jdbc:sqlite:database/robotworld.db";
+    private static DatabaseManager instance;
     private Connection connection;
 
     public DatabaseManager() {
         loadDriver();
         connect();
+        initializeSchema();
+    }
+
+    public static synchronized DatabaseManager getInstance() {
+        if (instance == null) {
+            instance = new DatabaseManager();
+        }
+        return instance;
     }
 
     //Load SQLite JDBC Driver
@@ -37,6 +49,27 @@ public class DatabaseManager {
         } catch (SQLException e) {
             System.err.println("Failed to connect to database.");
             e.printStackTrace();
+        }
+    }
+
+    //Read and apply schema.sql
+    private void initializeSchema() {
+        try (BufferedReader br = new BufferedReader(new FileReader("database/schema.sql"))) {
+            StringBuilder sql = new StringBuilder();
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                sql.append(line).append("\n");
+            }
+
+            try (Statement stmt = connection.createStatement()) {
+                stmt.executeUpdate(sql.toString());
+            }
+
+            System.out.println("Database schema initialized.");
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to initialize database schema.", e);
         }
     }
 
