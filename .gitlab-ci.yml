@@ -43,6 +43,8 @@ unit-tests:
   <<: *maven_before
   stage: test
   image: maven:3.9.5-eclipse-temurin-21
+  needs:
+    - compile
   script:
     - echo "Running unit tests!"
     - make run-unitTests
@@ -57,6 +59,8 @@ package-server:
   <<: *maven_before
   stage: package
   image: maven:3.9.5-eclipse-temurin-21
+  needs:
+    - unit-tests
   script:
     - echo "Packaging the server!"
     - make package
@@ -70,6 +74,8 @@ acceptance-tests:
   <<: *maven_before
   stage: acceptance
   image: maven:3.9.5-eclipse-temurin-21
+  needs:
+    - package-server
   script:
     - echo "Running acceptance test..."
     - make run-robot-world-obstacle-1x1
@@ -77,13 +83,17 @@ acceptance-tests:
     - make run-robot-world-obstacle-2x2
     - make run-robot-world-obstacle-01-2x2
     - echo "Acceptance tests completed!"
-  needs:
-    - package-server
+  artifacts:
+    paths:
+      - target/
 
 # Job: build docker image once using make image
 build-image:
   stage: docker
   image: docker:latest
+  needs:
+    - acceptance-tests
+    - package-server
   services:
     - docker:dind
   before_script: []
@@ -94,8 +104,6 @@ build-image:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker push $CI_REGISTRY_IMAGE:latest
     - echo "Docker image built and pushed!"
-  dependencies:
-    - package-server
 
 # deploy-job: Package the server for release
 release:
@@ -103,8 +111,6 @@ release:
   image: alpine:latest
   needs:
     - build-image
-  rules:
-    - when: always
   before_script:
     - apk add --no-cache curl jq git
     - git fetch --tags
