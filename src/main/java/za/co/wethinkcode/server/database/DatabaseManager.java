@@ -66,7 +66,7 @@ public class DatabaseManager {
 
     //Read and apply schema.sql
     private void initializeSchema() {
-        try (BufferedReader br = new BufferedReader(new FileReader("database/schema.sql"))) {
+        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/schema.sql"))) {
             StringBuilder sql = new StringBuilder();
             String line;
 
