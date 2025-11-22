@@ -1,13 +1,27 @@
 package za.co.wethinkcode.client;
 
 import za.co.wethinkcode.server.ServerConsole;
+import za.co.wethinkcode.server.database.DatabaseManager;
+import za.co.wethinkcode.server.database.RepositoryFactory;
+import za.co.wethinkcode.server.database.dao.MineDao;
+import za.co.wethinkcode.server.database.dao.ObstacleDao;
+import za.co.wethinkcode.server.database.dao.PitDao;
+import za.co.wethinkcode.server.database.dao.WorldDao;
+import za.co.wethinkcode.server.database.dao.sqlite.MineDaoImplementation;
+import za.co.wethinkcode.server.database.dao.sqlite.ObstacleDaoImplementation;
+import za.co.wethinkcode.server.database.dao.sqlite.PitDaoImplementation;
+import za.co.wethinkcode.server.database.dao.sqlite.WorldDaoImplementation;
+import za.co.wethinkcode.server.database.repository.WorldRepository;
 import za.co.wethinkcode.server.world.WorldConfig;
 import za.co.wethinkcode.server.handler.ClientHandler;
 import za.co.wethinkcode.server.world.World;
+import za.co.wethinkcode.server.world.obstacles.Mine;
 
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Scanner;
 
 /**
@@ -98,8 +112,18 @@ public class MainMenu {
             }
         }).start();
 
+        //Build the database layer
+        Connection connection = DatabaseManager.getInstance().getConnection();
+
+        WorldRepository repo = new WorldRepository(
+            new WorldDaoImplementation(connection),
+            new ObstacleDaoImplementation(connection),
+            new PitDaoImplementation(connection),
+            new MineDaoImplementation(connection)
+        );
+
         // Start the console with the same world instance
-        new ServerConsole(scanner, world).start();
+        new ServerConsole(scanner, world, repo).start();
     }
 
     private void startBoth() {
@@ -167,7 +191,9 @@ public class MainMenu {
                         System.err.println("Server error: " + e.getMessage());
                     }
                 }).start();
-                new ServerConsole(new Scanner(System.in), world).start();
+
+                WorldRepository repo = RepositoryFactory.createWorldRepository();
+                new ServerConsole(new Scanner(System.in), world, repo).start();
             } else {
                 new MainMenu(new Scanner(System.in)).start();
             }

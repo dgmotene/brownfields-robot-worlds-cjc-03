@@ -55,4 +55,14 @@ public class Pit extends Obstacle {
     public int getBottomLeftY() {
         return getY() + getHeight();
     }
+
+    /**
+     * Indicates that stepping into this pit is fatal.
+     *
+     * @return true, because pits destroy robots on contact.
+     */
+    @Override
+    public boolean isDeadly() {
+        return true;
+    }
 }

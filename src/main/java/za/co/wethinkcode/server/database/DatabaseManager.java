@@ -1,24 +1,45 @@
 package za.co.wethinkcode.server.database;
 
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.world.obstacles.Obstacle;
-
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-//minimal implementation with connection management and methods to clear and save world data
+/**
+ * Manages the database connection by loading the driver, opening the connection,
+ * and providing a method to close it. Use this class to get a Connection for
+ * your SQL operations. Query logic should be handled in a separate class.
+ */
 public class DatabaseManager {
-    private static final String DB_URL = "jdbc:sqlite:database/robotworld.db";
-
+    private final String DB_URL;
     private Connection connection;
+    private static DatabaseManager instance;
 
-    public DatabaseManager() {
+    public DatabaseManager(String dbUrl) {
+        this.DB_URL = dbUrl;
         loadDriver();
         connect();
+        initializeSchema();
+    }
+
+
+    public static synchronized DatabaseManager getInstance() {
+        if (instance == null) {
+            instance = new DatabaseManager("jdbc:sqlite:database/robotworld.db");
+        }
+        return instance;
+    }
+
+    /**
+     * Get the singleton instance with a custom DB URL (useful for tests)
+     */
+    public static synchronized DatabaseManager getInstance(String dbUrl) {
+        if (instance == null) {
+            instance = new DatabaseManager(dbUrl);
+        }
+        return instance;
     }
 
     //Load SQLite JDBC Driver
@@ -43,6 +64,36 @@ public class DatabaseManager {
         }
     }
 
+    //Read and apply schema.sql
+    private void initializeSchema() {
+        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/schema.sql"))) {
+            StringBuilder sql = new StringBuilder();
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                sql.append(line).append("\n");
+            }
+
+            try (Statement stmt = connection.createStatement()) {
+                stmt.executeUpdate(sql.toString());
+            }
+
+            System.out.println("Database schema initialized.");
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to initialize database schema.", e);
+        }
+    }
+
+    /**
+     * Retrieve the active database connection.
+     *
+     * @return the open SQL Connection instance
+     */
+    public Connection getConnection() {
+        return connection;
+    }
+
     // Close database connection
     public void disconnect() {
         if (connection != null) {
@@ -52,56 +103,6 @@ public class DatabaseManager {
             } catch (SQLException e) {
                 e.printStackTrace();
             }
-        }
-    }
-
-    //Clear existing world data (all tables)
-    public void clearWorldData() throws SQLException {
-        String[] tables = {"mines", "pits", "obstacles", "world"};
-        for (String table : tables) {
-            try (Statement statement = connection.createStatement()) {
-                statement.executeUpdate("DELETE FROM " + table);
-            }
-        }
-        System.out.println("Cleared all world data from database.");
-    }
-
-    // Save world data - example method stub
-    // You will need to implement actual logic to save the world and obstacles etc.
-    public void saveWorld(World world) throws SQLException {
-
-        //Save world size
-        try (PreparedStatement preparedStatement = connection.prepareStatement(
-                "INSERT INTO world (width, height) VALUES (?,?)",
-                Statement.RETURN_GENERATED_KEYS)) {
-            preparedStatement.setInt(1, world.getWidth());
-            preparedStatement.setInt(2, world.getHeight());
-            preparedStatement.executeUpdate();
-
-            //Get generated world ID
-            try (ResultSet rs = preparedStatement.getGeneratedKeys()) {
-                if (rs.next()) {
-                    int worldId = rs.getInt(1);
-
-                    //Save obstacles, pits, mines with this worldId
-                    for (Obstacle obstacle : world.getObstacles()) {
-                        saveObstacle(obstacle, worldId);
-                    }
-                }
-            }
-        }
-    }
-
-    // Helper method stubs for saving each entity
-    private void saveObstacle(Obstacle obstacle, int worldId) throws SQLException {
-        String sql = "INSERT INTO obstacles (world_id, x, y, width, height) VALUES (?, ?, ?, ?, ?)";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, worldId);
-            ps.setInt(2, obstacle.getX());
-            ps.setInt(3, obstacle.getY());
-            ps.setInt(4, obstacle.getWidth());
-            ps.setInt(5, obstacle.getHeight());
-            ps.executeUpdate();
         }
     }
 }
