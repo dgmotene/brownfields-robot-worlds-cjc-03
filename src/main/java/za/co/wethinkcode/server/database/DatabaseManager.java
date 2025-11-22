@@ -13,19 +13,31 @@ import java.sql.Statement;
  * your SQL operations. Query logic should be handled in a separate class.
  */
 public class DatabaseManager {
-    private static final String DB_URL = "jdbc:sqlite:database/robotworld.db";
-    private static DatabaseManager instance;
+    private final String DB_URL;
     private Connection connection;
+    private static DatabaseManager instance;
 
-    public DatabaseManager() {
+    public DatabaseManager(String dbUrl) {
+        this.DB_URL = dbUrl;
         loadDriver();
         connect();
         initializeSchema();
     }
 
+
     public static synchronized DatabaseManager getInstance() {
         if (instance == null) {
-            instance = new DatabaseManager();
+            instance = new DatabaseManager("jdbc:sqlite:database/robotworld.db");
+        }
+        return instance;
+    }
+
+    /**
+     * Get the singleton instance with a custom DB URL (useful for tests)
+     */
+    public static synchronized DatabaseManager getInstance(String dbUrl) {
+        if (instance == null) {
+            instance = new DatabaseManager(dbUrl);
         }
         return instance;
     }
