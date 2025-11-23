@@ -1,5 +1,6 @@
 package za.co.wethinkcode.server;
 
+import za.co.wethinkcode.protocol.server.CommandFactory;
 import za.co.wethinkcode.server.database.DatabaseManager;
 import za.co.wethinkcode.server.database.RepositoryFactory;
 import za.co.wethinkcode.server.database.dao.sqlite.MineDaoImplementation;
@@ -68,8 +69,11 @@ public class RobotWorldServer {
             if (!Arrays.asList(args).contains("nogui")) {
 
                 // Build database connection
+                // In main()
+                CommandFactory commandFactory = new CommandFactory(world);
                 WorldRepository repo = RepositoryFactory.createWorldRepository();
-                new ServerConsole(new Scanner(System.in), world, repo).start();
+
+                new ServerConsole(new Scanner(System.in), world, repo, commandFactory).start();
             }
 
         } catch (Exception e) {

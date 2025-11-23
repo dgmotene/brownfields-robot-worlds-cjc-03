@@ -5,7 +5,10 @@ import za.co.wethinkcode.server.world.obstacles.Mine;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MineDaoImplementation implements MineDao {
     private final Connection connection;
@@ -23,5 +26,21 @@ public class MineDaoImplementation implements MineDao {
             stmt.setInt(3, mine.getY());
             stmt.executeUpdate();
         }
+    }
+
+    @Override
+    public List<Mine> load(int worldId) throws SQLException {
+        List<Mine> mines = new ArrayList<>();
+        String sql = "SELECT x, y FROM mines WHERE world_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, worldId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    mines.add(new Mine(rs.getInt("x"), rs.getInt("y")));
+                }
+            }
+        }
+        return mines;
     }
 }

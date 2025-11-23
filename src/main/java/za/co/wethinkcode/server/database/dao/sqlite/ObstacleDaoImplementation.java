@@ -1,9 +1,13 @@
 package za.co.wethinkcode.server.database.dao.sqlite;
 
 import za.co.wethinkcode.server.database.dao.ObstacleDao;
+import za.co.wethinkcode.server.world.obstacles.Lake;
+import za.co.wethinkcode.server.world.obstacles.Mountain;
 import za.co.wethinkcode.server.world.obstacles.Obstacle;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ObstacleDaoImplementation implements ObstacleDao {
     private final Connection connection;
@@ -14,14 +18,42 @@ public class ObstacleDaoImplementation implements ObstacleDao {
 
     @Override
     public void save(Obstacle obstacle, int worldId) throws SQLException {
-        String sql = "INSERT INTO obstacles (world_id, x, y, width, height) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO obstacles (world_id, x, y, width, height, type) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, worldId);
             ps.setInt(2, obstacle.getX());
             ps.setInt(3, obstacle.getY());
             ps.setInt(4, obstacle.getWidth());
             ps.setInt(5, obstacle.getHeight());
+            ps.setString(6, obstacle.getType());  // ← this saves "Mountain" or "Lake"
             ps.executeUpdate();
         }
+    }
+
+    @Override
+    public List<Obstacle> load(int worldId) throws SQLException {
+        List<Obstacle> obstacles = new ArrayList<>();
+        String sql = "SELECT x, y, width, height, type FROM obstacles WHERE world_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, worldId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int x = rs.getInt("x");
+                    int y = rs.getInt("y");
+                    int w = rs.getInt("width");
+                    int h = rs.getInt("height");
+                    String type = rs.getString("type");
+
+                    Obstacle obs = switch (type) {
+                        case "Lake" -> new Lake(x, y, w, h);
+                        case "Mountain" -> new Mountain(x, y, w, h);
+                        default -> new Mountain(x, y, w, h);
+                    };
+                    obstacles.add(obs);
+                }
+            }
+        }
+        return obstacles;
     }
 }

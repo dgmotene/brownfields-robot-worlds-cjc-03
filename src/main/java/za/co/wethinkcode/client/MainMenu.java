@@ -1,5 +1,6 @@
 package za.co.wethinkcode.client;
 
+import za.co.wethinkcode.protocol.server.CommandFactory;
 import za.co.wethinkcode.server.ServerConsole;
 import za.co.wethinkcode.server.database.DatabaseManager;
 import za.co.wethinkcode.server.database.RepositoryFactory;
@@ -123,7 +124,7 @@ public class MainMenu {
         );
 
         // Start the console with the same world instance
-        new ServerConsole(scanner, world, repo).start();
+        new ServerConsole(scanner, world, repo, new CommandFactory(world)).start();
     }
 
     private void startBoth() {
@@ -193,7 +194,7 @@ public class MainMenu {
                 }).start();
 
                 WorldRepository repo = RepositoryFactory.createWorldRepository();
-                new ServerConsole(new Scanner(System.in), world, repo).start();
+                new ServerConsole(new Scanner(System.in), world, repo, new CommandFactory(world)).start();
             } else {
                 new MainMenu(new Scanner(System.in)).start();
             }

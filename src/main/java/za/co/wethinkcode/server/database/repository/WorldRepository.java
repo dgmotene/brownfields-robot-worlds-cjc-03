@@ -38,6 +38,13 @@ public class WorldRepository {
         }
     }
 
+    public World restoreWorld() throws SQLException {
+        World loadedWorld = worldDao.load();
+        if (loadedWorld == null) {
+            throw new SQLException("No saved world found in database.");
+        }
+        return loadedWorld;
+    }
     public void clearAll() throws SQLException {
         worldDao.clear();
     }

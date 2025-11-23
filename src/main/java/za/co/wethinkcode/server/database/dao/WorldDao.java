@@ -5,6 +5,7 @@ import za.co.wethinkcode.server.world.World;
 import java.sql.SQLException;
 
 public interface WorldDao {
-    public int save(World world) throws SQLException;
-    public void clear() throws SQLException;
+    int save(World world) throws SQLException;
+    void clear() throws SQLException;
+    World load() throws SQLException;
 }

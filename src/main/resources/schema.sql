@@ -1,3 +1,4 @@
+-- src/main/resources/schema.sql
 CREATE TABLE IF NOT EXISTS world (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     width INTEGER NOT NULL,
@@ -11,7 +12,8 @@ CREATE TABLE IF NOT EXISTS obstacles (
     y INTEGER NOT NULL,
     width INTEGER NOT NULL,
     height INTEGER NOT NULL,
-    FOREIGN KEY(world_id) REFERENCES world(id) ON DELETE CASCADE
+    type TEXT NOT NULL DEFAULT 'Mountain',
+    FOREIGN KEY (world_id) REFERENCES world(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS pits (
@@ -19,7 +21,8 @@ CREATE TABLE IF NOT EXISTS pits (
     world_id INTEGER NOT NULL,
     x INTEGER NOT NULL,
     y INTEGER NOT NULL,
-    radius INTEGER NOT NULL,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
     FOREIGN KEY (world_id) REFERENCES world(id) ON DELETE CASCADE
 );
 

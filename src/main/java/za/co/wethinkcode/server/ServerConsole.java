@@ -13,7 +13,7 @@ import java.util.Scanner;
  */
 public class ServerConsole {
     private final Scanner scanner;
-    private final CommandFactory commandFactory;
+    private CommandFactory commandFactory;
     private final WorldRepository worldRepository;
 
     private boolean isRunning;
@@ -33,10 +33,10 @@ public class ServerConsole {
      * @param scanner the Scanner used for reading input from the command line
      * @param world   the World object representing the server's game world
      */
-    public ServerConsole(Scanner scanner, World world, WorldRepository worldRepository) {
+    public ServerConsole(Scanner scanner, World world, WorldRepository repo, CommandFactory factory) {
         this.scanner = scanner;
-        this.commandFactory = new CommandFactory(world);
-        this.worldRepository = worldRepository;
+        this.commandFactory = factory;
+        this.worldRepository = repo;
         this.isRunning = true;
     }
 
@@ -75,10 +75,36 @@ public class ServerConsole {
             case "save":
                 handleSaveRobotWorldState();
                 break;
+             case "restore":
+                handleRestoreRobotWorldState();
+                break;
+            case "clear":
+                handleClearSavedWorlds();
+                break;
             default:
                 System.out.println(RED + " ❌ Unknown command. Type 'help' for available commands." + RESET);
         }
     }
+
+    // handle restoring of the world state, the size, obstacles, pits and mines from the database.
+    private void handleRestoreRobotWorldState() {
+        try {
+            World restoredWorld = worldRepository.restoreWorld();
+
+            if (restoredWorld == null) {
+                System.out.println(RED + "No saved world found in database." + RESET);
+                return;
+            }
+            this.commandFactory = new CommandFactory(restoredWorld);
+            System.out.println(GREEN + "World restored successfully from database!" + RESET);
+            System.out.println(commandFactory.createDumpCommand().display());
+
+        } catch (Exception e) {
+            System.out.println(RED + "Failed to restore world: " + e.getMessage() + RESET);
+            e.printStackTrace();
+        }
+    }
+
 
     // Will handle saving of the world state, the size, obstacles, pits and mines into the database.
     private void handleSaveRobotWorldState() {
@@ -89,6 +115,20 @@ public class ServerConsole {
             System.out.println(RED + "❌ Failed to save world: " + e.getMessage() + RESET);
         }
     }
+
+    //handle clear saved worlds
+    private void handleClearSavedWorlds() {
+        try {
+            worldRepository.clearAll();
+            System.out.println(GREEN + "✅ All saved worlds cleared successfully." + RESET);
+        } catch (Exception e) {
+            System.out.println(RED + "❌ Failed to clear saved worlds: " + e.getMessage() + RESET);
+        }
+    }
+
+
+
+
 
     private void handleQuitCommand() {
         System.out.println(YELLOW + "\n👋 Disconnecting all robots and shutting down..." + RESET);
@@ -104,5 +144,6 @@ public class ServerConsole {
         System.out.println(" quit    - Disconnect all and shut down");
         System.out.println(" help    - Show this help message");
         System.out.println(" save    - Save world state into the database");
+        System.out.println(" clear   - Remove all save worlds from the database");
     }
 }
