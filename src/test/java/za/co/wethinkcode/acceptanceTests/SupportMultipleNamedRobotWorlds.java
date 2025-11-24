@@ -48,8 +48,26 @@ public class SupportMultipleNamedRobotWorlds {
     }
 
     @Test
-    void RestoreEachWorldAndVerifyLayoutIsCorrect() {
+    void restoreEachWorldAndVerifyLayoutIsCorrect() {
+        WorldConfig c1 = new WorldConfig();
+        c1.setWorldSize(50);
+        World w1 = new World(c1);
 
+        WorldConfig c2 = new WorldConfig();
+        c2.setWorldSize(100);
+        World w2 = new World(c2);
+
+        int id1 = dao.save(w1, "SmallWorld");
+        int id2 = dao.save(w2, "LargeWorld");
+
+        World loaded1 = dao.load(id1);
+        World loaded2 = dao.load(id2);
+
+        assertEquals(50, loaded1.getWidth());
+        assertEquals(50, loaded1.getHeight());
+
+        assertEquals(100, loaded2.getWidth());
+        assertEquals(100, loaded2.getHeight());
     }
 
     @Test
