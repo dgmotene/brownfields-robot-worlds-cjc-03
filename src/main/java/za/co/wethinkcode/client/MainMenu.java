@@ -17,6 +17,8 @@ import za.co.wethinkcode.server.world.WorldConfig;
 import za.co.wethinkcode.server.handler.ClientHandler;
 import za.co.wethinkcode.server.world.World;
 import za.co.wethinkcode.server.world.obstacles.Mine;
+import za.co.wethinkcode.server.database.dao.sqlite.RobotDaoImplementation;
+
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -120,7 +122,8 @@ public class MainMenu {
             new WorldDaoImplementation(connection),
             new ObstacleDaoImplementation(connection),
             new PitDaoImplementation(connection),
-            new MineDaoImplementation(connection)
+            new MineDaoImplementation(connection),
+            new RobotDaoImplementation(connection)
         );
 
         // Start the console with the same world instance

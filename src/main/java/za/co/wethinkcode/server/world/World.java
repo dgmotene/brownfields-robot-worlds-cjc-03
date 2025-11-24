@@ -239,6 +239,13 @@ public class World {
         return new ArrayList<>(robots);
     }
 
+    public synchronized void setRobots(List<Robot> robots) {
+        this.robots.clear();
+        if (robots != null) {
+            this.robots.addAll(robots);
+        }
+    }
+
     /**
      * Finds and returns a robot by name (case-insensitive).
      *

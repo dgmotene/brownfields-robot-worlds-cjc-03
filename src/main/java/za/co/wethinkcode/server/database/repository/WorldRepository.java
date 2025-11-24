@@ -7,6 +7,7 @@ import za.co.wethinkcode.server.world.World;
 import za.co.wethinkcode.server.world.obstacles.Mine;
 import za.co.wethinkcode.server.world.obstacles.Obstacle;
 import za.co.wethinkcode.server.world.obstacles.Pit;
+import za.co.wethinkcode.server.model.Robot;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -17,15 +18,18 @@ public class WorldRepository {
     private final ObstacleDao obstacleDao;
     private final PitDao pitDao;
     private final MineDao mineDao;
+    private final RobotDao robotDao;
 
     public WorldRepository(WorldDao worldDao,
                            ObstacleDao obstacleDao,
                            PitDao pitDao,
-                           MineDao mineDao) {
+                           MineDao mineDao,
+                           RobotDao robotDao) {
         this.worldDao = worldDao;
         this.obstacleDao = obstacleDao;
         this.pitDao = pitDao;
         this.mineDao = mineDao;
+        this.robotDao = robotDao;
     }
 
     /**
@@ -51,6 +55,10 @@ public class WorldRepository {
             }
         }
 
+        for (Robot robot : world.getRobots()) {
+            robotDao.save(robot, worldId);
+        }
+
         System.out.println("Saved as '" + name + "'");
     }
 
@@ -65,6 +73,10 @@ public class WorldRepository {
         }
 
         World world = worldDao.load(worldId);
+
+        List<Robot> robots = robotDao.loadAll(worldId);
+        world.setRobots(robots);
+
         System.out.println("Loaded '" + name + "'");
         return world;
     }

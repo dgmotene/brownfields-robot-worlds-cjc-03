@@ -37,12 +37,29 @@ public class ServerConsole {
 
         while (isRunning) {
             System.out.print("\n" + BOLD + "Server> " + RESET);
-            String input = scanner.nextLine().trim();
-            if (!input.isEmpty()) {
-                processCommand(input);
+
+            try {
+                // Only read input if available
+                if (System.console() != null && scanner.hasNextLine()) {
+                    String input = scanner.nextLine().trim();
+                    if (!input.isEmpty()) {
+                        processCommand(input);
+                    }
+                } else {
+                    // stdin unavailable, server is headless
+                    Thread.sleep(1000); // wait a bit
+                }
+            } catch (Exception e) {
+                System.out.println(RED + "Error reading input: " + e.getMessage() + RESET);
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
             }
         }
     }
+
 
     private void processCommand(String input) {
         String[] parts = input.split("\\s+", 2);

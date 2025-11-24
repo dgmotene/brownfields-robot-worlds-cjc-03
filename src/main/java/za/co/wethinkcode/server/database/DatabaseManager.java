@@ -6,6 +6,8 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 
 /**
  * Manages the database connection by loading the driver, opening the connection,
@@ -66,7 +68,12 @@ public class DatabaseManager {
 
     //Read and apply schema.sql
     private void initializeSchema() {
-        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/schema.sql"))) {
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("schema.sql")) {
+            if (in == null) {
+                throw new RuntimeException("Cannot find schema.sql on classpath!");
+            }
+
+            BufferedReader br = new BufferedReader(new InputStreamReader(in));
             StringBuilder sql = new StringBuilder();
             String line;
 
