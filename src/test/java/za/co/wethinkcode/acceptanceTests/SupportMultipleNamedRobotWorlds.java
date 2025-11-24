@@ -72,6 +72,18 @@ public class SupportMultipleNamedRobotWorlds {
 
     @Test
     void confirmOverwriteOrRejectionWorksAsDesigned() {
+        World w1 = new World(new WorldConfig());
+        int id1 = dao.save(w1, "MyWorld");
 
+        // Attempt to save again with SAME NAME
+        World w2 = new World(new WorldConfig());
+        int id2 = dao.save(w2, "MyWorld");
+
+        assertNotEquals(id1, id2);
+
+        List<String> names = dao.getAllNames();
+
+        long count = names.stream().filter(n -> n.equals("MyWorld")).count();
+        assertEquals(2, count);
     }
 }
