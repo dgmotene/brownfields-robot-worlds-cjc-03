@@ -33,7 +33,18 @@ public class SupportMultipleNamedRobotWorlds {
 
     @Test
     void confirmEachWorldIsStoredSeparately() {
+        World w1 = new World(new WorldConfig());
+        World w2 = new World(new WorldConfig());
 
+        dao.save(w1, "FirstWorld");
+        dao.save(w2, "SecondWorld");
+
+        int id1 = dao.getIdByName("FirstWorld");
+        int id2 = dao.getIdByName("SecondWorld");
+
+        assertNotEquals(id1, id2);
+        assertNotEquals(-1, id1);
+        assertNotEquals(-1, id2);
     }
 
     @Test
