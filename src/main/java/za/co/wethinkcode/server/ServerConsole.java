@@ -11,6 +11,7 @@ public class ServerConsole {
     private CommandFactory commandFactory;
     private final WorldRepository worldRepository;
     private boolean isRunning;
+    private static World currentWorld;
 
     // ANSI
     private static final String RESET = "\u001B[0m";
@@ -26,6 +27,14 @@ public class ServerConsole {
         this.commandFactory = factory;
         this.worldRepository = repo;
         this.isRunning = true;
+        currentWorld = world;
+    }
+
+    public static World getCurrentWorld() {
+        return currentWorld;
+    }
+    public static void setInitialWorld(World world) {
+        currentWorld = world;
     }
 
     public void start() {
@@ -98,9 +107,15 @@ public class ServerConsole {
             System.out.println(RED + "Please provide a world name to restore." + RESET);
             return;
         }
+        if (!commandFactory.world().getRobots().isEmpty()) {
+            System.out.println(RED + "Cannot restore: There are active robots in the current world." + RESET);
+            System.out.println(YELLOW + "Use 'robots' to see them. Disconnect all robots first or restart server." + RESET);
+            return;
+        }
         try {
             World loadedWorld = worldRepository.loadWorld(worldName);
             if (loadedWorld != null) {
+                currentWorld = loadedWorld;//
                 this.commandFactory = new CommandFactory(loadedWorld);
                 System.out.println(commandFactory.createDumpCommand().display());
             }

@@ -55,7 +55,8 @@ public class RobotWorldServer {
             }
 
             World world = new World(worldConfig);
-
+            // THIS LINE IS CRITICAL
+            ServerConsole.setInitialWorld(world);
             Thread serverThread = new Thread(() -> {
                 try {
                     startServer(world, config.port);
@@ -90,7 +91,8 @@ public class RobotWorldServer {
                 try {
                     Socket clientSocket = serverSocket.accept();
                     System.out.println("New client connected: " + clientSocket.getInetAddress());
-                    new ClientHandler(clientSocket, world).start();
+                    World currentWorld = ServerConsole.getCurrentWorld();
+                    new ClientHandler(clientSocket,currentWorld).start();
                 } catch (IOException e) {
                     System.err.println("Error accepting client connection: " + e.getMessage());
                 }
