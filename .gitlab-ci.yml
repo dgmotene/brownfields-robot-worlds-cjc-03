@@ -21,7 +21,7 @@ variables:
 .default-maven-before-script: &maven_before
   before_script:
     - echo "Setting up Maven job environment..."
-    - apt-get update -qq && apt-get install -y make
+    - apt-get update -qq && apt-get install -y make lsof
     - echo "Environment ready!"
 
 # Job: Compile
