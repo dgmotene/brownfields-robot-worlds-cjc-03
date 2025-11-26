@@ -2,6 +2,8 @@ package za.co.wethinkcode.server.database;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -66,7 +68,12 @@ public class DatabaseManager {
 
     //Read and apply schema.sql
     private void initializeSchema() {
-        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/schema.sql"))) {
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("schema.sql")) {
+            if (in == null) {
+                throw new RuntimeException("Cannot find schema.sql on classpath!");
+            }
+
+            BufferedReader br = new BufferedReader(new InputStreamReader(in));
             StringBuilder sql = new StringBuilder();
             String line;
 
@@ -84,6 +91,7 @@ public class DatabaseManager {
             throw new RuntimeException("Failed to initialize database schema.", e);
         }
     }
+
 
     /**
      * Retrieve the active database connection.
