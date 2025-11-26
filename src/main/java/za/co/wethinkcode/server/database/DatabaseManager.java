@@ -1,13 +1,13 @@
 package za.co.wethinkcode.server.database;
 
 import java.io.BufferedReader;
-import java.io.FileReader;
+import java.io.File;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 
 /**
  * Manages the database connection by loading the driver, opening the connection,
@@ -58,8 +58,18 @@ public class DatabaseManager {
     //Open database connection
     private void connect() {
         try {
+            // Ensure directory exists
+            File dbFile = new File(DB_URL.replace("jdbc:sqlite:", ""));
+            File parentDir = dbFile.getParentFile();
+
+            if (parentDir != null && !parentDir.exists()) {
+                boolean created = parentDir.mkdirs();
+                System.out.println("Created DB directory: " + parentDir.getAbsolutePath() + " = " + created);
+            }
+
             connection = DriverManager.getConnection(DB_URL);
-            System.out.println("Connect to database: " + DB_URL);
+            System.out.println("Connected to database: " + DB_URL);
+
         } catch (SQLException e) {
             System.err.println("Failed to connect to database.");
             e.printStackTrace();
