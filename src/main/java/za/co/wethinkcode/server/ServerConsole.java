@@ -2,6 +2,7 @@ package za.co.wethinkcode.server;
 
 import za.co.wethinkcode.protocol.server.CommandFactory;
 import za.co.wethinkcode.server.database.repository.WorldRepository;
+import za.co.wethinkcode.server.model.Robot;
 import za.co.wethinkcode.server.world.World;
 
 import java.util.Scanner;
@@ -72,9 +73,30 @@ public class ServerConsole {
 
             case "clear" -> handleClearCommand();
 
+            case "purge" -> handlePurgeCommand(arg);
+
             default -> System.out.println(RED + "Unknown command. Type 'help'." + RESET);
         }
     }
+
+    private void handlePurgeCommand(String robotName) {
+        if (robotName.isEmpty()) {
+            System.out.println(RED + "Please provide the robot name to purge." + RESET);
+            return;
+        }
+
+        World world = commandFactory.world();
+        Robot robot = world.getRobotByName(robotName);
+
+        if (robot == null) {
+            System.out.println(YELLOW + "Robot '" + robotName + "' does not exist in the current world." + RESET);
+            return;
+        }
+
+        world.removeRobot(robot);
+        System.out.println(GREEN + "Robot '" + robotName + "' has been purged from the world." + RESET);
+    }
+
     private void handleSaveCommand(String worldName){
         if (worldName.isEmpty()) {
             System.out.println(RED + "Usage: save <name>" + RESET);
