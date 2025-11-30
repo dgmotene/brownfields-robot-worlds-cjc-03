@@ -68,6 +68,7 @@ run-no-obstacle-2x2:
 	@if [ -f /tmp/reference-server-no-obstacle-2x2.pid ]; then \
         SERVER_PID=$$(cat /tmp/reference-server-no-obstacle-2x2.pid); \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WorldTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
         kill $$SERVER_PID; \
         rm -f /tmp/reference-server-no-obstacle-2x2.pid; \
         echo "reference Server (2x2 no obstacle) stopped"; \
@@ -83,6 +84,7 @@ run-obstacle-2x2:
 	@if [ -f /tmp/reference-server-obstacle-11-2x2.pid ]; then \
         SERVER_PID=$$(cat /tmp/reference-server-obstacle-11-2x2.pid); \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WithObstacleTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
         kill $$SERVER_PID; \
         rm -f /tmp/reference-server-obstacle-11-2x2.pid; \
         echo "Reference Server (2x2 with obstacle) stopped"; \
@@ -119,14 +121,14 @@ run-1x1:
 run-2x2-no:
 	docker run --name rw-2x2-no -p 5050:5050 $(IMAGE):$(TAG) -s 2
 	@sleep 2
-	$(MAKE) _run-tests TESTS="LaunchRobot2x2WorldTests"
+	$(MAKE) _run-tests TESTS="LaunchRobot2x2WorldTests SaveAndRestoreCustomWorldTests"
 	-docker stop rw-2x2-no && docker rm rw-2x2-no
 
 # 2x2 obstacle at (1,1)
 run-2x2-obstacle-11:
 	docker run --name rw-2x2-11 -p 5050:5050 $(IMAGE):$(TAG) -s 2 -o 1,1
 	@sleep 2
-	$(MAKE) _run-tests TESTS="LaunchRobot2x2WithObstacleTests"
+	$(MAKE) _run-tests TESTS="LaunchRobot2x2WithObstacleTests SaveAndRestoreCustomWorldTests"
 	-docker stop rw-2x2-11 && docker rm rw-2x2-11
 
 # 2x2 obstacle at (0,1)
@@ -166,6 +168,7 @@ run-robot-world-no-obstacle-2x2:
 	@if [ -f /tmp/robot-world-server-no-obstacle-2x2.pid ]; then \
 		SERVER_PID=$$(cat /tmp/robot-world-server-no-obstacle-2x2.pid); \
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WorldTests; \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
 		kill $$SERVER_PID; \
 		rm -f /tmp/robot-world-server-no-obstacle-2x2.pid; \
 		echo "Robot World Server (2x2 no obstacle) stopped"; \
@@ -182,6 +185,7 @@ run-robot-world-obstacle-2x2:
 	@if [ -f /tmp/robot-world-server-obstacle-11-2x2.pid ]; then \
 		SERVER_PID=$$(cat /tmp/robot-world-server-obstacle-11-2x2.pid); \
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WithObstacleTests; \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
 		kill $$SERVER_PID; \
 		rm -f /tmp/robot-world-server-obstacle-11-2x2.pid; \
 		echo "Robot World Server (2x2 with obstacle) stopped"; \
