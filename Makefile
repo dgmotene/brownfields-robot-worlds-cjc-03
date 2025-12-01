@@ -68,7 +68,6 @@ run-no-obstacle-2x2:
 	@if [ -f /tmp/reference-server-no-obstacle-2x2.pid ]; then \
         SERVER_PID=$$(cat /tmp/reference-server-no-obstacle-2x2.pid); \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WorldTests; \
-        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
         kill $$SERVER_PID; \
         rm -f /tmp/reference-server-no-obstacle-2x2.pid; \
         echo "reference Server (2x2 no obstacle) stopped"; \
@@ -84,7 +83,6 @@ run-obstacle-2x2:
 	@if [ -f /tmp/reference-server-obstacle-11-2x2.pid ]; then \
         SERVER_PID=$$(cat /tmp/reference-server-obstacle-11-2x2.pid); \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WithObstacleTests; \
-        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
         kill $$SERVER_PID; \
         rm -f /tmp/reference-server-obstacle-11-2x2.pid; \
         echo "Reference Server (2x2 with obstacle) stopped"; \
@@ -121,14 +119,14 @@ run-1x1:
 run-2x2-no:
 	docker run --name rw-2x2-no -p 5050:5050 $(IMAGE):$(TAG) -s 2
 	@sleep 2
-	$(MAKE) _run-tests TESTS="LaunchRobot2x2WorldTests SaveAndRestoreCustomWorldTests"
+	$(MAKE) _run-tests TESTS="LaunchRobot2x2WorldTests"
 	-docker stop rw-2x2-no && docker rm rw-2x2-no
 
 # 2x2 obstacle at (1,1)
 run-2x2-obstacle-11:
 	docker run --name rw-2x2-11 -p 5050:5050 $(IMAGE):$(TAG) -s 2 -o 1,1
 	@sleep 2
-	$(MAKE) _run-tests TESTS="LaunchRobot2x2WithObstacleTests SaveAndRestoreCustomWorldTests"
+	$(MAKE) _run-tests TESTS="LaunchRobot2x2WithObstacleTests"
 	-docker stop rw-2x2-11 && docker rm rw-2x2-11
 
 # 2x2 obstacle at (0,1)
@@ -138,8 +136,15 @@ run-2x2-obstacle-01:
 	$(MAKE) _run-tests TESTS="RobotLook2x2WorldTests"
 	-docker stop rw-2x2-01 && docker rm rw-2x2-01
 
+# Run SaveAndRestoreCustomWorldTests in Docker
+run-save-and-restore:
+	docker run -d --name rw-save-restore -p 5050:5050 $(IMAGE):$(TAG) -s 2
+	@sleep 2
+	$(MAKE) _run-tests TESTS="SaveAndRestoreCustomWorldTests"
+	-docker stop rw-save-restore && docker rm rw-save-restore
+
 # Run acceptance tests against our Robot World Server using local scripts
-run-all-robot-world: run-robot-world-obstacle-1x1 run-robot-world-no-obstacle-2x2 run-robot-world-obstacle-2x2 run-robot-world-obstacle-01-2x2
+run-all-robot-world: run-robot-world-obstacle-1x1 run-robot-world-no-obstacle-2x2 run-robot-world-obstacle-2x2 run-robot-world-obstacle-01-2x2 run-save-and-restore-local run-save-and-restore-docker
 
 # Run robot world server with 1x1 no obstacle
 run-robot-world-obstacle-1x1:
@@ -168,7 +173,6 @@ run-robot-world-no-obstacle-2x2:
 	@if [ -f /tmp/robot-world-server-no-obstacle-2x2.pid ]; then \
 		SERVER_PID=$$(cat /tmp/robot-world-server-no-obstacle-2x2.pid); \
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WorldTests; \
-		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
 		kill $$SERVER_PID; \
 		rm -f /tmp/robot-world-server-no-obstacle-2x2.pid; \
 		echo "Robot World Server (2x2 no obstacle) stopped"; \
@@ -185,7 +189,6 @@ run-robot-world-obstacle-2x2:
 	@if [ -f /tmp/robot-world-server-obstacle-11-2x2.pid ]; then \
 		SERVER_PID=$$(cat /tmp/robot-world-server-obstacle-11-2x2.pid); \
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobot2x2WithObstacleTests; \
-		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
 		kill $$SERVER_PID; \
 		rm -f /tmp/robot-world-server-obstacle-11-2x2.pid; \
 		echo "Robot World Server (2x2 with obstacle) stopped"; \
@@ -209,6 +212,23 @@ run-robot-world-obstacle-01-2x2:
 		echo "Error: PID file not found"; \
 		exit 1; \
 	fi
+
+# Run SaveAndRestoreCustomWorldTests using local Robot World server script
+run-save-and-restore-local:
+	chmod +x run-robot-world-server-no-obstacle-2x2.sh
+	./run-robot-world-server-no-obstacle-2x2.sh
+	sleep 3
+	@if [ -f /tmp/robot-world-server-no-obstacle-2x2.pid ]; then \
+		SERVER_PID=$$(cat /tmp/robot-world-server-no-obstacle-2x2.pid); \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
+		kill $$SERVER_PID; \
+		rm -f /tmp/robot-world-server-no-obstacle-2x2.pid; \
+		echo "Robot World Server (2x2 no obstacle) stopped after SaveAndRestoreCustomWorldTests"; \
+	else \
+		echo "Error: PID file not found"; \
+		exit 1; \
+	fi
+
 
 # Run acceptance tests against our Robot World Server using Docker
 run: run-1x1 run-2x2-no run-2x2-obstacle-11 run-2x2-obstacle-01
@@ -240,6 +260,13 @@ run-2x2-obstacle-01:
 	@sleep 2
 	$(MAKE) _run-tests TESTS="RobotLook2x2WorldTests"
 	-docker stop rw-2x2-01 && docker rm rw-2x2-01
+
+# Run SaveAndRestoreCustomWorldTests against Docker server
+run-save-and-restore-docker:
+	docker run -d --name rw-save-restore -p 5050:5050 $(IMAGE):$(TAG) -s 2
+	@sleep 2
+	$(MAKE) _run-tests TESTS="SaveAndRestoreCustomWorldTests"
+	-docker stop rw-save-restore && docker rm rw-save-restore
 
 
 # Helper: run Maven acceptance tests
