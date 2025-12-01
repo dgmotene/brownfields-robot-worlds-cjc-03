@@ -1,12 +1,7 @@
 package za.co.wethinkcode.server;
 
 import za.co.wethinkcode.protocol.server.CommandFactory;
-import za.co.wethinkcode.server.database.DatabaseManager;
 import za.co.wethinkcode.server.database.RepositoryFactory;
-import za.co.wethinkcode.server.database.dao.sqlite.MineDaoImplementation;
-import za.co.wethinkcode.server.database.dao.sqlite.ObstacleDaoImplementation;
-import za.co.wethinkcode.server.database.dao.sqlite.PitDaoImplementation;
-import za.co.wethinkcode.server.database.dao.sqlite.WorldDaoImplementation;
 import za.co.wethinkcode.server.database.repository.WorldRepository;
 import za.co.wethinkcode.server.handler.ClientHandler;
 import za.co.wethinkcode.server.world.World;
@@ -15,7 +10,6 @@ import za.co.wethinkcode.server.world.WorldConfig;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.sql.Connection;
 import java.util.Arrays;
 import java.util.Scanner;
 

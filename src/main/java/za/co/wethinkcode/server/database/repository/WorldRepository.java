@@ -1,5 +1,3 @@
-// src/main/java/za/co/wethinkcode/server/database/repository/WorldRepository.java
-
 package za.co.wethinkcode.server.database.repository;
 
 import za.co.wethinkcode.server.database.dao.*;
@@ -15,17 +13,11 @@ public class WorldRepository {
 
     private final WorldDao worldDao;
     private final ObstacleDao obstacleDao;
-    private final PitDao pitDao;
-    private final MineDao mineDao;
 
     public WorldRepository(WorldDao worldDao,
-                           ObstacleDao obstacleDao,
-                           PitDao pitDao,
-                           MineDao mineDao) {
+                           ObstacleDao obstacleDao) {
         this.worldDao = worldDao;
         this.obstacleDao = obstacleDao;
-        this.pitDao = pitDao;
-        this.mineDao = mineDao;
     }
 
     /**
@@ -42,13 +34,7 @@ public class WorldRepository {
         int worldId = worldDao.save(world, name);
 
         for (Obstacle obstacle : world.getObstacles()) {
-            if (obstacle instanceof Pit pit) {
-                pitDao.save(pit, worldId);
-            } else if (obstacle instanceof Mine mine) {
-                mineDao.save(mine, worldId);
-            } else {
-                obstacleDao.save(obstacle, worldId);
-            }
+            obstacleDao.save(obstacle, worldId);  // ONLY ONE TABLE
         }
 
         System.out.println("Saved as '" + name + "'");

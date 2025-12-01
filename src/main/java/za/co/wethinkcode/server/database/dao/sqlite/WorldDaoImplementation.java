@@ -3,7 +3,6 @@ package za.co.wethinkcode.server.database.dao.sqlite;
 import za.co.wethinkcode.server.database.dao.*;
 import za.co.wethinkcode.server.world.World;
 import za.co.wethinkcode.server.world.WorldConfig;
-import za.co.wethinkcode.server.world.obstacles.Obstacle;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -51,14 +50,9 @@ public class WorldDaoImplementation implements WorldDao {
                 // Clear any default obstacles
                 world.getObstacles().clear();
 
-                // Load obstacles, pits, mines
+                // Only load from obstacles table
                 ObstacleDao obstacleDao = new ObstacleDaoImplementation(connection);
-                PitDao pitDao = new PitDaoImplementation(connection);
-                MineDao mineDao = new MineDaoImplementation(connection);
-
                 world.getObstacles().addAll(obstacleDao.load(worldId));
-                world.getObstacles().addAll(pitDao.load(worldId));
-                world.getObstacles().addAll(mineDao.load(worldId));
 
                 return world;
             }

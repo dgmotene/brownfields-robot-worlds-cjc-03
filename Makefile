@@ -53,6 +53,7 @@ run-obstacle-1x1:
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobotTests; \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotLookTests; \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotStateTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.PurgeAcceptanceTests; \
         kill $$SERVER_PID; \
         rm -f /tmp/reference-server-1x1.pid; \
         echo "Reference Server (1x1 obstacle) stopped"; \

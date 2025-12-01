@@ -1,8 +1,6 @@
 package za.co.wethinkcode.server.database;
 
-import za.co.wethinkcode.server.database.dao.sqlite.MineDaoImplementation;
 import za.co.wethinkcode.server.database.dao.sqlite.ObstacleDaoImplementation;
-import za.co.wethinkcode.server.database.dao.sqlite.PitDaoImplementation;
 import za.co.wethinkcode.server.database.dao.sqlite.WorldDaoImplementation;
 import za.co.wethinkcode.server.database.repository.WorldRepository;
 
@@ -15,9 +13,7 @@ public class RepositoryFactory {
 
         return new WorldRepository(
                 new WorldDaoImplementation(connection),
-                new ObstacleDaoImplementation(connection),
-                new PitDaoImplementation(connection),
-                new MineDaoImplementation(connection)
+                new ObstacleDaoImplementation(connection)
         );
     }
 }
