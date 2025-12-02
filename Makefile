@@ -106,7 +106,7 @@ run-obstacle-01-2x2:
         exit 1; \
     fi
 # Run acceptance tests against our Robot World Server using Docker
-run: run-1x1 run-2x2-no run-2x2-obstacle-11 run-2x2-obstacle-01
+run: run-1x1 run-2x2-no run-2x2-obstacle-11 run-2x2-obstacle-01 run-save-and-restore run-restore-persisted
 # ------------------- Run server with world config ---------------
 # 1x1 obstacle world
 run-1x1:
@@ -143,8 +143,16 @@ run-save-and-restore:
 	$(MAKE) _run-tests TESTS="SaveAndRestoreCustomWorldTests"
 	-docker stop rw-save-restore && docker rm rw-save-restore
 
+# Run RestorePersistedWorldTests in Docker
+run-restore-persisted:
+	docker run -d --name rw-restore-persisted -p 5050:5050 $(IMAGE):$(TAG) -s 2
+	@sleep 2
+	$(MAKE) _run-tests TESTS="RestorePersistedWorldTests"
+	-docker stop rw-restore-persisted && docker rm rw-restore-persisted
+
+
 # Run acceptance tests against our Robot World Server using local scripts
-run-all-robot-world: run-robot-world-obstacle-1x1 run-robot-world-no-obstacle-2x2 run-robot-world-obstacle-2x2 run-robot-world-obstacle-01-2x2 run-save-and-restore-local run-save-and-restore-docker
+run-all-robot-world: run-robot-world-obstacle-1x1 run-robot-world-no-obstacle-2x2 run-robot-world-obstacle-2x2 run-robot-world-obstacle-01-2x2 run-save-and-restore-local run-save-and-restore-docker run-restore-persisted-local run-restore-persisted-docker
 
 # Run robot world server with 1x1 no obstacle
 run-robot-world-obstacle-1x1:
@@ -229,9 +237,24 @@ run-save-and-restore-local:
 		exit 1; \
 	fi
 
+# Run RestorePersistedWorldTests using local Robot World server script
+run-restore-persisted-local:
+	chmod +x run-robot-world-server-no-obstacle-2x2.sh
+	./run-robot-world-server-no-obstacle-2x2.sh
+	sleep 3
+	@if [ -f /tmp/robot-world-server-no-obstacle-2x2.pid ]; then \
+		SERVER_PID=$$(cat /tmp/robot-world-server-no-obstacle-2x2.pid); \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RestorePersistedWorldTests; \
+		kill $$SERVER_PID; \
+		rm -f /tmp/robot-world-server-no-obstacle-2x2.pid; \
+		echo "Robot World Server (2x2 no obstacle) stopped after RestorePersistedWorldTests"; \
+	else \
+		echo "Error: PID file not found"; \
+		exit 1; \
+	fi
 
 # Run acceptance tests against our Robot World Server using Docker
-run: run-1x1 run-2x2-no run-2x2-obstacle-11 run-2x2-obstacle-01
+run: run-1x1 run-2x2-no run-2x2-obstacle-11 run-2x2-obstacle-01 run-save-and-restore-docker run-restore-persisted-docker
 # ------------------- Run server with world config ---------------
 # 1x1 obstacle world
 run-1x1:
@@ -267,6 +290,13 @@ run-save-and-restore-docker:
 	@sleep 2
 	$(MAKE) _run-tests TESTS="SaveAndRestoreCustomWorldTests"
 	-docker stop rw-save-restore && docker rm rw-save-restore
+
+# Run RestorePersistedWorldTests against Docker server
+run-restore-persisted-docker:
+	docker run -d --name rw-restore-persisted -p 5050:5050 $(IMAGE):$(TAG) -s 2
+	@sleep 2
+	$(MAKE) _run-tests TESTS="RestorePersistedWorldTests"
+	-docker stop rw-restore-persisted && docker rm rw-restore-persisted
 
 
 # Helper: run Maven acceptance tests
