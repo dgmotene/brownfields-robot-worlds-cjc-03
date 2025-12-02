@@ -53,6 +53,8 @@ run-obstacle-1x1:
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobotTests; \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotLookTests; \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotStateTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveWorldTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SupportMultipleNamedRobotWorldsAcceptanceTests; \
         kill $$SERVER_PID; \
         rm -f /tmp/reference-server-1x1.pid; \
         echo "Reference Server (1x1 obstacle) stopped"; \
@@ -112,7 +114,7 @@ run: run-1x1 run-2x2-no run-2x2-obstacle-11 run-2x2-obstacle-01
 run-1x1:
 	docker run --name rw-1x1 -p 5050:5050 $(IMAGE):$(TAG) -s 1
 	@sleep 2
-	$(MAKE) _run-tests TESTS="MoveForwardTests LaunchRobotTests RobotLookTests RobotStateTests"
+	$(MAKE) _run-tests TESTS="MoveForwardTests LaunchRobotTests RobotLookTests RobotStateTests SaveWorldTests SupportMultipleNamedRobotWorldsAcceptanceTests"
 	-docker stop rw-1x1 && docker rm rw-1x1
 
 # 2x2 no obstacle
@@ -150,6 +152,8 @@ run-robot-world-obstacle-1x1:
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.LaunchRobotTests; \
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotLookTests; \
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotStateTests; \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveWorldTests; \
+        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SupportMultipleNamedRobotWorldsAcceptanceTests; \
 		kill $$SERVER_PID; \
 		rm -f /tmp/robot-world-server-1x1.pid; \
 		echo "Robot World Server (1x1 obstacle) stopped"; \
@@ -169,7 +173,7 @@ run-robot-world-no-obstacle-2x2:
 		kill $$SERVER_PID; \
 		rm -f /tmp/robot-world-server-no-obstacle-2x2.pid; \
 		echo "Robot World Server (2x2 no obstacle) stopped"; \
-	else \
+	else \az
 		echo "Error: PID file not found"; \
 		exit 1; \
 	fi
@@ -236,6 +240,12 @@ run-2x2-obstacle-01:
 	@sleep 2
 	$(MAKE) _run-tests TESTS="RobotLook2x2WorldTests"
 	-docker stop rw-2x2-01 && docker rm rw-2x2-01
+
+# save acceptance test
+run-save-world-test:
+	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveWorldTests
+	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SupportMultipleNamedRobotWorldsAcceptanceTests
+
 
 
 # Helper: run Maven acceptance tests

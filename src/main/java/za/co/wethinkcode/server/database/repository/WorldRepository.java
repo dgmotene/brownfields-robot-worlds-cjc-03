@@ -91,4 +91,12 @@ public class WorldRepository {
         worldDao.clearAll();
         System.out.println("All saved worlds cleared");
     }
+
+    /**
+     * Get all world names for testing purposes.
+     */
+    public List<String> getAllWorldNames() throws SQLException {
+        return worldDao.getAllNames();
+    }
+
 }
