@@ -2,13 +2,13 @@ package za.co.wethinkcode.unitTests.client;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.server.world.WorldConfig;
+import za.co.wethinkcode.domain.world.WorldConfig;
 import za.co.wethinkcode.client.commands.BackCommand;
 import za.co.wethinkcode.client.commands.ForwardCommand;
-import za.co.wethinkcode.server.model.Direction;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
+import za.co.wethinkcode.domain.model.Direction;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
 
 import static org.junit.jupiter.api.Assertions.*;
 

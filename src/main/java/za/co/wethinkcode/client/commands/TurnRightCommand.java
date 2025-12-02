@@ -1,9 +1,9 @@
 package za.co.wethinkcode.client.commands;
 
-import za.co.wethinkcode.server.commands.Command;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.model.Direction;
+import za.co.wethinkcode.domain.commands.Command;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.model.Direction;
 import com.google.gson.JsonObject;
 import com.google.gson.Gson;
 

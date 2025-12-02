@@ -2,13 +2,13 @@ package za.co.wethinkcode.client.commands;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import za.co.wethinkcode.server.commands.Command;
-import za.co.wethinkcode.server.utils.MovementValidator;
-import za.co.wethinkcode.server.utils.RobotDestroyedException;
-import za.co.wethinkcode.server.model.Direction;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
+import za.co.wethinkcode.domain.commands.Command;
+import za.co.wethinkcode.domain.utils.MovementValidator;
+import za.co.wethinkcode.domain.utils.RobotDestroyedException;
+import za.co.wethinkcode.domain.model.Direction;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
 
 /**
  * A command that moves the robot backward by a specified number of steps.

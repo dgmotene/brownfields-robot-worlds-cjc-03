@@ -4,14 +4,14 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import za.co.wethinkcode.server.commands.Command;
+import za.co.wethinkcode.domain.commands.Command;
 import za.co.wethinkcode.client.commands.StateCommand;
 
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.utils.PositionFinder;
-import za.co.wethinkcode.server.utils.VisionFinder;
-import za.co.wethinkcode.server.world.World;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.utils.PositionFinder;
+import za.co.wethinkcode.domain.utils.VisionFinder;
+import za.co.wethinkcode.domain.world.World;
 
 import java.util.HashSet;
 import java.util.Map;

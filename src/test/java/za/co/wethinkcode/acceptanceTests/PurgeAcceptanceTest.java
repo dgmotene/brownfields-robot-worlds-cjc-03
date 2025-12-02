@@ -3,10 +3,10 @@ package za.co.wethinkcode.acceptanceTests;
 import org.junit.jupiter.api.Test;
 import za.co.wethinkcode.protocol.server.CommandFactory;
 import za.co.wethinkcode.server.ServerConsole;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.world.WorldConfig;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.world.WorldConfig;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

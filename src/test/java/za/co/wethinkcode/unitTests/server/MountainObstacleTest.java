@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import za.co.wethinkcode.server.commands.DumpCommand;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.world.WorldConfig;
-import za.co.wethinkcode.server.world.obstacles.Mountain;
+import za.co.wethinkcode.domain.commands.DumpCommand;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.world.WorldConfig;
+import za.co.wethinkcode.domain.world.obstacles.Mountain;
 
 public class MountainObstacleTest {
 

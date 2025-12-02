@@ -4,15 +4,15 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.server.utils.VisionFinder;
-import za.co.wethinkcode.server.model.Direction;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.world.WorldConfig;
-import za.co.wethinkcode.server.world.obstacles.Mountain;
-import za.co.wethinkcode.server.world.obstacles.Lake;
-import za.co.wethinkcode.server.world.obstacles.Pit;
+import za.co.wethinkcode.domain.utils.VisionFinder;
+import za.co.wethinkcode.domain.model.Direction;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.world.WorldConfig;
+import za.co.wethinkcode.domain.world.obstacles.Mountain;
+import za.co.wethinkcode.domain.world.obstacles.Lake;
+import za.co.wethinkcode.domain.world.obstacles.Pit;
 
 import static org.junit.jupiter.api.Assertions.*;
 

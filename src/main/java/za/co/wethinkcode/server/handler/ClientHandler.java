@@ -8,8 +8,8 @@ import java.net.Socket;
 import java.util.Set;
 
 import za.co.wethinkcode.protocol.server.ServerCommandProcessor;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
 
 /**
  * Handles communication with a single client in a separate thread.

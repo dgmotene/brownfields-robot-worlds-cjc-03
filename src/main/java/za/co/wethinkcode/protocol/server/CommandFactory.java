@@ -1,9 +1,12 @@
 package za.co.wethinkcode.protocol.server;
 
 import za.co.wethinkcode.client.commands.*;
-import za.co.wethinkcode.server.commands.*;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.model.Robot;
+import za.co.wethinkcode.domain.commands.Command;
+import za.co.wethinkcode.domain.commands.DumpCommand;
+import za.co.wethinkcode.domain.commands.QuitCommand;
+import za.co.wethinkcode.domain.commands.RobotsCommand;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.model.Robot;
 
 /**
  * Factory class for creating various Command instances that control robot behavior in the game world.
