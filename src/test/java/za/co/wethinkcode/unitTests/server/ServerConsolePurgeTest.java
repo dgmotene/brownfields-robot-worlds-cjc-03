@@ -4,9 +4,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import za.co.wethinkcode.protocol.server.CommandFactory;
 import za.co.wethinkcode.server.ServerConsole;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;

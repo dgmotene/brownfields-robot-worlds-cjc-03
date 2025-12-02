@@ -8,9 +8,9 @@ import org.junit.jupiter.api.Test;
 import za.co.wethinkcode.client.commands.LookCommand;
 import za.co.wethinkcode.client.commands.StateCommand;
 import za.co.wethinkcode.protocol.client.LookResponse;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.model.Direction;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.model.Direction;
 
 import static org.junit.jupiter.api.Assertions.*;
 

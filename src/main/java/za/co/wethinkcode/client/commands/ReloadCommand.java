@@ -2,9 +2,9 @@ package za.co.wethinkcode.client.commands;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import za.co.wethinkcode.server.commands.Command;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.model.Robot;
+import za.co.wethinkcode.domain.commands.Command;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.model.Robot;
 
 /**
  * ReloadCommand allows a robot to reload its weapon.

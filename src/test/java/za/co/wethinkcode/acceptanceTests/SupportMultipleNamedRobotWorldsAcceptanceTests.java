@@ -2,10 +2,10 @@ package za.co.wethinkcode.acceptanceTests;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.server.database.RepositoryFactory;
-import za.co.wethinkcode.server.database.repository.WorldRepository;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.world.WorldConfig;
+import za.co.wethinkcode.persistence.database.RepositoryFactory;
+import za.co.wethinkcode.persistence.database.repository.WorldRepository;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.world.WorldConfig;
 
 import java.sql.SQLException;
 import java.util.List;

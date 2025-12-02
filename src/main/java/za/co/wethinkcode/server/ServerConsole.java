@@ -1,9 +1,9 @@
 package za.co.wethinkcode.server;
 
 import za.co.wethinkcode.protocol.server.CommandFactory;
-import za.co.wethinkcode.server.database.repository.WorldRepository;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
+import za.co.wethinkcode.persistence.database.repository.WorldRepository;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
 
 import java.util.Scanner;
 

@@ -1,6 +1,6 @@
 package za.co.wethinkcode.client.robots;
 
-import za.co.wethinkcode.server.model.Direction;
+import za.co.wethinkcode.domain.model.Direction;
 
 /**
  * Represents a robot in the client-side view of the Robot World Simulation.
