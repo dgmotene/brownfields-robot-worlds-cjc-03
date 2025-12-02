@@ -2,12 +2,12 @@ package za.co.wethinkcode.unitTests.server;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.server.model.Direction;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.world.WorldConfig;
-import za.co.wethinkcode.server.world.obstacles.Mountain;
+import za.co.wethinkcode.domain.model.Direction;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.world.WorldConfig;
+import za.co.wethinkcode.domain.world.obstacles.Mountain;
 
 import java.util.List;
 import java.util.Properties;

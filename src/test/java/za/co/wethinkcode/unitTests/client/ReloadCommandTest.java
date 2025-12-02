@@ -2,18 +2,17 @@ package za.co.wethinkcode.unitTests.client;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import za.co.wethinkcode.client.commands.ReloadCommand;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.world.World;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.world.World;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import za.co.wethinkcode.server.world.WorldConfig;
+import za.co.wethinkcode.domain.world.WorldConfig;
 
 import java.util.concurrent.TimeUnit;
 

@@ -1,7 +1,7 @@
 package za.co.wethinkcode.unitTests.server;
 
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.server.world.obstacles.Pit;
+import za.co.wethinkcode.domain.world.obstacles.Pit;
 
 import static org.junit.jupiter.api.Assertions.*;
 

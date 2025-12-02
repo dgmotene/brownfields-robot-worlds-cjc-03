@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * So that I can detect Obstacles in the world
  * */
 public class RobotLook2x2WorldTests {
-    private final static int DEFAULT_PORT = 5050;
+    private final static int DEFAULT_PORT = 5003;
     private final static String DEFAULT_IP = "localhost";
     private final ClientConnection client = new ClientConnection();
 

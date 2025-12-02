@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * So that I can break the record for the most robot kills
  */
 public class LaunchRobot2x2WithObstacleTests {
-    private final static int DEFAULT_PORT = 5050;
+    private final static int DEFAULT_PORT = 5004;
     private final static String DEFAULT_IP = "localhost";
     private final ClientConnection client = new ClientConnection();
 

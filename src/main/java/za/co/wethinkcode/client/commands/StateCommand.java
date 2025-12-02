@@ -2,9 +2,9 @@ package za.co.wethinkcode.client.commands;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import za.co.wethinkcode.server.model.Direction;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.model.Robot;
+import za.co.wethinkcode.domain.model.Direction;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.model.Robot;
 
 /**
  * Provides the current state of a robot, including position, direction, shields, and shots.

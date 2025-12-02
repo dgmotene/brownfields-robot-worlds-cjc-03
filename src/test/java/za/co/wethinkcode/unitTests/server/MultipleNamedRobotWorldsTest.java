@@ -3,10 +3,10 @@ package za.co.wethinkcode.unitTests.server;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.server.database.dao.sqlite.WorldDaoImplementation;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.world.WorldConfig;
-import za.co.wethinkcode.server.database.dao.WorldDao;
+import za.co.wethinkcode.persistence.database.dao.sqlite.WorldDaoImplementation;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.world.WorldConfig;
+import za.co.wethinkcode.persistence.database.dao.WorldDao;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

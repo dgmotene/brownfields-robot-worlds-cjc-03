@@ -1,11 +1,11 @@
 package za.co.wethinkcode.unitTests.server;
 
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.server.utils.PositionFinder;
-import za.co.wethinkcode.server.model.Robot;
-import za.co.wethinkcode.server.world.World;
-import za.co.wethinkcode.server.model.Position;
-import za.co.wethinkcode.server.world.WorldConfig;
+import za.co.wethinkcode.domain.utils.PositionFinder;
+import za.co.wethinkcode.domain.model.Robot;
+import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.model.Position;
+import za.co.wethinkcode.domain.world.WorldConfig;
 
 import static org.junit.jupiter.api.Assertions.*;
 

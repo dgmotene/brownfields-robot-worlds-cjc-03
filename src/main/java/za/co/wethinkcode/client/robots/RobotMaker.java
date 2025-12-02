@@ -1,6 +1,6 @@
 package za.co.wethinkcode.client.robots;
 
-import za.co.wethinkcode.server.model.Direction;
+import za.co.wethinkcode.domain.model.Direction;
 
 /**
  * Factory class for creating {@link Robot} instances with default configurations.
