@@ -20,7 +20,7 @@ import java.util.logging.Level;
  * So that I can detect Obstacles in the world
  * */
 public class RobotLookTests {
-    private final static int DEFAULT_PORT = 5050;
+    private final static int DEFAULT_PORT = 5001;
     private final static String DEFAULT_IP = "localhost";
     private final ClientConnection client = new ClientConnection();
 

@@ -5,9 +5,9 @@ if [ -z "$JAR" ]; then
     echo "Error: No JAR file found in target/"
     exit 1
 fi
-echo "Starting RobotWorldServer: 2x2 world no obstacles..."
-java -jar "$JAR" -p 5050 -s 2 &
+echo "Starting RobotWorldServer: 1x1 world..."
+java -jar "$JAR" -p 5001 -s 1 &
 SERVER_PID=$!
-echo $SERVER_PID > /tmp/robot-world-server-no-obstacle-2x2.pid
+echo $SERVER_PID > /tmp/robot-world-server-1x1.pid
 sleep 2 # Adjust as needed for server startup
 cd ..
