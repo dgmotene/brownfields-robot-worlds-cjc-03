@@ -22,7 +22,7 @@ public class RestorePersistedWorldTests {
 
         // -------- FIRST CLIENT: SAVE WORLD --------
         ClientConnection client1 = new ClientConnection();
-        assertTrue(client1.connect("localhost", 5050),
+        assertTrue(client1.connect("localhost", 5000),
                 "Initial client should connect");
 
         // SAVE world
@@ -47,7 +47,7 @@ public class RestorePersistedWorldTests {
 
         // -------- SECOND CLIENT: RESTORE AFTER RESTART --------
         ClientConnection client2 = new ClientConnection();
-        assertTrue(client2.connect("localhost", 5050),
+        assertTrue(client2.connect("localhost", 5000),
                 "Client after restart should connect");
 
         // Important: ensure NO ROBOT is active

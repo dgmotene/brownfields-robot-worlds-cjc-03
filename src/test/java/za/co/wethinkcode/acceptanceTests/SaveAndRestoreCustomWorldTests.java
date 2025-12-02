@@ -16,7 +16,7 @@ public class SaveAndRestoreCustomWorldTests {
         ClientConnection client = new ClientConnection();
 
         // Connect to server
-        assertTrue(client.connect("localhost", 5050), "Client should connect to the server");
+        assertTrue(client.connect("localhost", 5000), "Client should connect to the server");
 
         // 1. SAVE WORLD REQUEST
         String saveRequest = """
