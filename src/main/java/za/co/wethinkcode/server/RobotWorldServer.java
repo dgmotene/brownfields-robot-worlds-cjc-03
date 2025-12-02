@@ -1,19 +1,19 @@
 package za.co.wethinkcode.server;
 
-import za.co.wethinkcode.protocol.server.CommandFactory;
-import za.co.wethinkcode.persistence.database.RepositoryFactory;
-import za.co.wethinkcode.persistence.database.repository.WorldRepository;
-import za.co.wethinkcode.server.handler.ClientHandler;
+import picocli.CommandLine;
+import za.co.wethinkcode.api.WebApi;
 import za.co.wethinkcode.domain.world.World;
 import za.co.wethinkcode.domain.world.WorldConfig;
+import za.co.wethinkcode.persistence.database.RepositoryFactory;
+import za.co.wethinkcode.persistence.database.repository.WorldRepository;
+import za.co.wethinkcode.protocol.server.CommandFactory;
+import za.co.wethinkcode.server.handler.ClientHandler;
 
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Arrays;
 import java.util.Scanner;
-
-import picocli.CommandLine;
 
 /**
  * The RobotWorldServer class initializes the world with configuration settings
@@ -59,6 +59,8 @@ public class RobotWorldServer {
                 }
             });
             serverThread.start();
+
+            new Thread(() -> new WebApi(8080)).start();
 
             // Launch console unless explicitly told not to
             if (!Arrays.asList(args).contains("nogui")) {

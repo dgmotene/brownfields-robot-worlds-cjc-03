@@ -38,6 +38,7 @@ public class ServerConsole {
         currentWorld = world;
     }
 
+
     public void start() {
         System.out.println(BOLD + "\n═══════════════════════════════════════════════");
         System.out.println("   Robot World Server Console Started");
