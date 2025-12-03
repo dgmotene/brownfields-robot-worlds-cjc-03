@@ -113,4 +113,14 @@ public record CommandFactory(World world) {
         return new RepairCommand(world, robot);
     }
 
+    /**
+     * Creates a command that repairs a robot.
+     *
+     * @param robot the Robot to repair
+     * @return a RepairCommand instance
+     */
+    public Command createMineCommand(Robot robot) {
+        return new MineCommand(world, robot);
+    }
+
 }
