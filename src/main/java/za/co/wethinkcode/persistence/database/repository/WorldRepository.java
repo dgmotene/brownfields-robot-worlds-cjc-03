@@ -1,58 +1,50 @@
-// src/main/java/za/co/wethinkcode/server/database/repository/WorldRepository.java
-
 package za.co.wethinkcode.persistence.database.repository;
 
-import za.co.wethinkcode.persistence.database.dao.MineDao;
-import za.co.wethinkcode.persistence.database.dao.ObstacleDao;
-import za.co.wethinkcode.persistence.database.dao.PitDao;
-import za.co.wethinkcode.persistence.database.dao.WorldDao;
+import net.lemnik.eodsql.DataSet;
+import za.co.wethinkcode.domain.world.WorldConfig;
+import za.co.wethinkcode.domain.world.obstacles.*;
 import za.co.wethinkcode.persistence.database.dao.*;
 import za.co.wethinkcode.domain.world.World;
-import za.co.wethinkcode.domain.world.obstacles.Mine;
-import za.co.wethinkcode.domain.world.obstacles.Obstacle;
-import za.co.wethinkcode.domain.world.obstacles.Pit;
+import za.co.wethinkcode.persistence.database.orm.ObstacleDO;
+import za.co.wethinkcode.persistence.database.orm.WorldDAI;
+import za.co.wethinkcode.persistence.database.orm.WorldDO;
 
 import java.sql.SQLException;
 import java.util.List;
 
 public class WorldRepository {
 
-    private final WorldDao worldDao;
-    private final ObstacleDao obstacleDao;
-    private final PitDao pitDao;
-    private final MineDao mineDao;
+    private final WorldDAI dai;
 
-    public WorldRepository(WorldDao worldDao,
-                           ObstacleDao obstacleDao,
-                           PitDao pitDao,
-                           MineDao mineDao) {
-        this.worldDao = worldDao;
-        this.obstacleDao = obstacleDao;
-        this.pitDao = pitDao;
-        this.mineDao = mineDao;
+    public WorldRepository(WorldDAI dai) {
+        this.dai = dai;
     }
 
     /**
      * Save the current world with a given name.
-     * If a world with this name already exists → overwrite it (with warning).
+     * If a world with this name already exists overwrite it (with warning).
      */
     public void saveWorld(World world, String name) throws SQLException {
-        int existingId = worldDao.getIdByName(name);
-        if (existingId != -1) {
-            System.out.println("World '" + name + "' exists. Overwriting.");
-            worldDao.deleteById(existingId);  // cascade deletes obstacles/pits/mines
-        }
+        // Overwrite if exists
+        dai.deleteByName(name);
+        System.out.println("World '" + name + "' exists. Overwriting.");
 
-        int worldId = worldDao.save(world, name);
+        WorldDO worldDO = new WorldDO();
+        worldDO.name = name;
+        worldDO.width = world.getWidth();
+        worldDO.height = world.getHeight();
+
+        int worldId = dai.saveWorld(worldDO);
 
         for (Obstacle obstacle : world.getObstacles()) {
-            if (obstacle instanceof Pit pit) {
-                pitDao.save(pit, worldId);
-            } else if (obstacle instanceof Mine mine) {
-                mineDao.save(mine, worldId);
-            } else {
-                obstacleDao.save(obstacle, worldId);
-            }
+            ObstacleDO odo = new ObstacleDO();
+            odo.x = obstacle.getX();
+            odo.y = obstacle.getY();
+            odo.width = obstacle.getWidth();
+            odo.height = obstacle.getHeight();
+            odo.type = obstacle.getClass().getSimpleName(); // "Pit", "Mine", "Lake", "Mountain"
+
+            dai.saveObstacle(worldId, odo);
         }
 
         System.out.println("Saved as '" + name + "'");
@@ -62,22 +54,39 @@ public class WorldRepository {
      * Load a world by name.
      */
     public World loadWorld(String name) throws SQLException {
-        int worldId = worldDao.getIdByName(name);
-        if (worldId == -1) {
+        WorldDO worldDO = dai.getByName(name);
+        if (worldDO == null) {
             System.out.println("No world named '" + name + "'");
             return null;
         }
 
-        World world = worldDao.load(worldId);
+        WorldConfig config = new WorldConfig();
+        config.setWorldSize(Math.max(worldDO.width, worldDO.height));
+        World loadedWorld = new World(config);
+        loadedWorld.getObstacles().clear();
+
+        List<ObstacleDO> obstacles = dai.getObstacles(worldDO.id);
+
+        for (ObstacleDO o : obstacles) {
+            Obstacle obs = switch (o.type) {
+                case "Pit"     -> new Pit(o.x, o.y, o.width, o.height);
+                case "Mine"    -> new Mine(o.x, o.y);
+                case "Lake"    -> new Lake(o.x, o.y, o.width, o.height);
+                default        -> new Mountain(o.x, o.y, o.width, o.height);
+            };
+            loadedWorld.getObstacles().add(obs);
+        }
+
+
         System.out.println("Loaded '" + name + "'");
-        return world;
+        return loadedWorld;
     }
 
     /**
      * List all saved world names.
      */
     public void listWorlds() throws SQLException {
-        List<String> names = worldDao.getAllNames();
+        List<String> names = dai.getAllNames();
         if (names.isEmpty()) {
             System.out.println("No saved worlds");
         } else {
@@ -92,7 +101,7 @@ public class WorldRepository {
      * Delete all saved worlds (kept for 'clear' command).
      */
     public void clearAll() throws SQLException {
-        worldDao.clearAll();
+        dai.clearAll();
         System.out.println("All saved worlds cleared");
     }
 
@@ -100,7 +109,6 @@ public class WorldRepository {
      * Get all world names for testing purposes.
      */
     public List<String> getAllWorldNames() throws SQLException {
-        return worldDao.getAllNames();
+        return dai.getAllNames();
     }
-
 }

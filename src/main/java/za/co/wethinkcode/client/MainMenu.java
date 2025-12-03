@@ -110,12 +110,13 @@ public class MainMenu {
         //Build the database layer
         Connection connection = DatabaseManager.getInstance().getConnection();
 
-        WorldRepository repo = new WorldRepository(
-            new WorldDaoImplementation(connection),
-            new ObstacleDaoImplementation(connection),
-            new PitDaoImplementation(connection),
-            new MineDaoImplementation(connection)
-        );
+//        WorldRepository repo = new WorldRepository(
+//            new WorldDaoImplementation(connection),
+//            new ObstacleDaoImplementation(connection),
+//            new PitDaoImplementation(connection),
+//            new MineDaoImplementation(connection)
+//        );
+        WorldRepository repo = RepositoryFactory.createWorldRepository();
 
         // Start the console with the same world instance
         new ServerConsole(scanner, world, repo, new CommandFactory(world)).start();

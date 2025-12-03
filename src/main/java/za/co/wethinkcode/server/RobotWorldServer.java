@@ -23,6 +23,7 @@ import java.util.Scanner;
 public class RobotWorldServer {
 
     public static void main(String[] args) {
+//        System.setProperty("eodsql.forwardOnly", "true");
         ServerConfig config = new ServerConfig();
         CommandLine cmd = new CommandLine(config);
         cmd.parseArgs(args);
