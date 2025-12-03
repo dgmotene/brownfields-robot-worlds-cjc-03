@@ -213,10 +213,23 @@ docker-run-2x2-obstacle-01:
 
 # save acceptance test
 run-save-world-test:
-	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveWorldTests
-	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SupportMultipleNamedRobotWorldsAcceptanceTests
-	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests
-	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RestorePersistedWorldTests
+	chmod +x Scripts/run-robot-world-server-1x1.sh
+	./Scripts/run-robot-world-server-1x1.sh
+	sleep 1
+	@if [ -f /tmp/robot-world-server-1x1.pid ]; then \
+		SERVER_PID=$$(cat /tmp/robot-world-server-1x1.pid); \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests; \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RestorePersistedWorldTests; \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveWorldTests; \
+		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SupportMultipleNamedRobotWorldsAcceptanceTests; \
+		kill $$SERVER_PID; \
+		rm -f /tmp/robot-world-server-1x1.pid; \
+		echo "Robot World Server (1x1 obstacle) stopped"; \
+	else \
+		echo "Error: PID file not found"; \
+		exit 1; \
+	fi
+
 
 
 

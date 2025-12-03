@@ -49,4 +49,5 @@ public class RestoreListCommandTest {
         assertEquals(expectedRequestJson, capturedRequestJson,
                 "The JSON request for 'restore list' should match the expected structure.");
     }
+
 }
