@@ -80,9 +80,9 @@ public class ForwardCommand implements Command {
         int y = position.getY();
 
         return switch (direction) {
-            case NORTH -> new Position(x, y - 1);
+            case NORTH -> new Position(x, y + 1);
             case EAST -> new Position(x + 1, y);
-            case SOUTH -> new Position(x, y + 1);
+            case SOUTH -> new Position(x, y - 1);
             case WEST -> new Position(x - 1, y);
             default -> throw new IllegalStateException("Invalid direction");
         };

@@ -3,22 +3,10 @@ package za.co.wethinkcode.client.commands;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import za.co.wethinkcode.domain.commands.Command;
-import za.co.wethinkcode.domain.model.Direction;
-import za.co.wethinkcode.domain.model.Position;
 import za.co.wethinkcode.domain.model.Robot;
-import za.co.wethinkcode.domain.utils.MovementValidator;
 import za.co.wethinkcode.domain.world.World;
 import za.co.wethinkcode.domain.world.obstacles.Mine;
 
-
-/**
- * Command to place a mine in the world.
- * Follows these rules:
- * - Robot enters SETMINE status (temporarily unable to move, shields disabled)
- * - Places mine at current position
- * - Moves forward one step automatically
- * - If forward blocked, robot steps on its own mine (-3 shields)
- */
 public class MineCommand implements Command {
 
     private final World world;
@@ -31,53 +19,54 @@ public class MineCommand implements Command {
 
     @Override
     public String execute() {
-        JsonObject response = new JsonObject();
-
         // ---- Check if robot can place a mine ----
-        if (robot.getShots() > 0) { // robots with guns cannot place mines
-            response.addProperty("result", "ERROR");
-            response.addProperty("message", "Robot cannot place mines because it has a gun");
-            return response.toString();
+        if (robot.getShots() > 0) {
+            return createErrorResponse("cannot place mines, robot has a gun");
         }
+
+        // ---- Set shields to 0 and status to SETMINE ----
+        robot.setShields(0);
+        robot.setStatus(Robot.Status.SETMINE);
 
         // ---- Place mine at current position ----
         Mine mine = new Mine(robot.getPosition().getX(), robot.getPosition().getY());
         world.addMine(mine);
 
-        // ---- Move robot forward automatically ----
-        Position next = stepForward(robot.getPosition(), robot.getDirection());
+        // ---- Move robot forward using ForwardCommand ----
+        ForwardCommand forward = new ForwardCommand(world, robot, 1);
+        String forwardResponse = forward.execute();
 
-        if (MovementValidator.isBlocked(next, robot, world)) {
-            // Robot hits its own mine if forward blocked
-            robot.takeHit(); // default takeHit() reduces shields by 1
-            robot.takeHit(); // hit 2
-            robot.takeHit(); // hit 3
-        } else {
-            // Move to next position safely
-            robot.setPosition(next);
+        // ---- Only restore shields if robot moved safely ----
+        // Check forwardResponse for "Done" message
+        if (forwardResponse.contains("\"message\":\"Done\"")) {
+            robot.setShields(world.getMaxShieldStrength());
         }
 
-        // ---- Restore shields and status ----
-        robot.setShields(world.getMaxShieldStrength());
+        // ---- Restore status ----
         robot.setStatus(Robot.Status.NORMAL);
 
-        // ---- Build JSON response ----
-        response.addProperty("result", "OK");
-        JsonObject data = new JsonObject();
-        data.addProperty("message", "Done");
-        response.add("data", data);
+        // ---- Return final response ----
+        return createSuccessResponse("Done");
+    }
 
+    private String createErrorResponse(String message) {
+        JsonObject response = new JsonObject();
+        response.addProperty("result", "ERROR");
+        JsonObject data = new JsonObject();
+        data.addProperty("message", message);
+        response.add("data", data);
         response.add("state", new StateCommand(robot).toJson());
         return new Gson().toJson(response);
     }
 
-    private Position stepForward(Position pos, Direction dir) {
-        return switch (dir) {
-            case NORTH -> new Position(pos.getX(), pos.getY() - 1);
-            case EAST  -> new Position(pos.getX() + 1, pos.getY());
-            case SOUTH -> new Position(pos.getX(), pos.getY() + 1);
-            case WEST  -> new Position(pos.getX() - 1, pos.getY());
-        };
+    private String createSuccessResponse(String message) {
+        JsonObject response = new JsonObject();
+        response.addProperty("result", "OK");
+        JsonObject data = new JsonObject();
+        data.addProperty("message", message);
+        response.add("data", data);
+        response.add("state", new StateCommand(robot).toJson());
+        return new Gson().toJson(response);
     }
 
     @Override
