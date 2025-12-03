@@ -212,9 +212,11 @@ docker-run-2x2-obstacle-01:
 	-docker stop rw-2x2-01 && docker rm rw-2x2-01
 
 # save acceptance test
-docker-run-save-world-test:
+run-save-world-test:
 	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveWorldTests
 	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SupportMultipleNamedRobotWorldsAcceptanceTests
+	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveAndRestoreCustomWorldTests
+	$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RestorePersistedWorldTests
 
 
 
