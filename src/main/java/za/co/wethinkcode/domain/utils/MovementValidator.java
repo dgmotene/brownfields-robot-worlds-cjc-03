@@ -3,6 +3,7 @@ package za.co.wethinkcode.domain.utils;
 import za.co.wethinkcode.domain.model.Position;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.world.World;
+import za.co.wethinkcode.domain.world.obstacles.Mine;
 import za.co.wethinkcode.domain.world.obstacles.Obstacle;
 import za.co.wethinkcode.domain.world.obstacles.Pit;
 
@@ -41,11 +42,21 @@ public class MovementValidator {
             }
         }
 
-        // Check for other obstacles
+        // Check for other obstacles (excluding mines, which are handled separately)
         for (Obstacle obstacle : world.getObstacles()) {
             if (obstacle.blocksPosition(position.getX(), position.getY())) {
                 return true;
             }
+        }
+
+        // Check for mines
+        Mine mine = world.getMineAt(position);
+        if (mine != null) {
+            // Robot steps on mine: 3 hits
+            for (int i = 0; i < 3; i++) {
+                robot.takeHit();
+            }
+            world.removeMine(mine);
         }
 
         // Check for other robots (movement-specific)
