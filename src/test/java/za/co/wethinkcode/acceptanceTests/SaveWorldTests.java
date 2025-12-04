@@ -16,6 +16,13 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
+/**
+ * @Description
+ * As a player or admin
+ * I want to save robot worlds and ensure all world data is stored correctly
+ * So that saved worlds can be restored and verified later
+ */
 public class SaveWorldTests {
     private WorldRepository worldRepository;
     private World testWorld;
@@ -30,6 +37,13 @@ public class SaveWorldTests {
         testWorld = new World(config);
     }
 
+    /**
+     * Scenario:
+     * Given a world that contains obstacles, pits, and mines
+     * When I save the world under a specific name
+     * Then the name should appear in the stored world list
+     * And I should be able to load that world back successfully
+     */
     @Test
     void saveWorldWithObstacles() throws SQLException {
         // Save world (like server SAVE command)
@@ -46,6 +60,12 @@ public class SaveWorldTests {
         System.out.println("SUCCESS: World saved with obstacles");
     }
 
+    /**
+     * Scenario:
+     * Given a valid world in memory
+     * When I save the world
+     * Then the system should store it without throwing any errors
+     */
     @Test
     void saveShowsSuccessMessage() throws SQLException {
         worldRepository.saveWorld(testWorld, "TestWorld");
@@ -55,6 +75,13 @@ public class SaveWorldTests {
         assertTrue(true);
     }
 
+    /**
+     * Scenario:
+     * Given a world that is saved to the repository
+     * When I inspect the database tables directly
+     * Then the worlds table should contain entries
+     * And the obstacles table should contain entries
+     */
     @Test
     void confirmAllTablesPopulated() throws SQLException {
         // Save world
