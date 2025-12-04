@@ -10,13 +10,32 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * SQLite implementation of the {@link MineDao} interface.
+ * <p>
+ * Provides methods to save and load {@link Mine} objects to and from a SQLite database.
+ * Mines are associated with a specific world, identified by the world ID.
+ */
 public class MineDaoImplementation implements MineDao {
+
     private final Connection connection;
 
+    /**
+     * Creates a new MineDaoImplementation with the given database connection.
+     *
+     * @param connection a valid {@link Connection} to a SQLite database
+     */
     public MineDaoImplementation(Connection connection) {
         this.connection = connection;
     }
 
+    /**
+     * Saves a {@link Mine} to the database for a given world.
+     *
+     * @param mine the {@link Mine} to save
+     * @param worldId the ID of the world the mine belongs to
+     * @throws SQLException if a database access error occurs
+     */
     @Override
     public void save(Mine mine, int worldId) throws SQLException {
         String sql = "INSERT INTO mines (world_id, x, y) VALUES (?, ?, ?)";
@@ -28,6 +47,13 @@ public class MineDaoImplementation implements MineDao {
         }
     }
 
+    /**
+     * Loads all {@link Mine} objects for a specific world from the database.
+     *
+     * @param worldId the ID of the world
+     * @return a {@link List} of {@link Mine} objects
+     * @throws SQLException if a database access error occurs
+     */
     @Override
     public List<Mine> load(int worldId) throws SQLException {
         List<Mine> mines = new ArrayList<>();

@@ -26,7 +26,6 @@ public class DatabaseManager {
         initializeSchema();
     }
 
-
     public static synchronized DatabaseManager getInstance() {
         if (instance == null) {
             instance = new DatabaseManager("jdbc:sqlite:database/robotworld.db");

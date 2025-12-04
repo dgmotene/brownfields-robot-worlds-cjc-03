@@ -12,10 +12,22 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * SQLite implementation of the {@link WorldDao} interface.
+ * <p>
+ * Provides methods to save, load, delete, and query {@link World} objects from a SQLite database.
+ * This implementation also loads associated obstacles, pits, and mines when retrieving a world.
+ */
 public class WorldDaoImplementation implements WorldDao {
 
     private final Connection connection;
 
+    /**
+     * SQLite implementation of the {@link WorldDao} interface.
+     * <p>
+     * Provides methods to save, load, delete, and query {@link World} objects from a SQLite database.
+     * This implementation also loads associated obstacles, pits, and mines when retrieving a world.
+     */
     public WorldDaoImplementation(Connection connection) {
         this.connection = connection;
     }
@@ -36,6 +48,13 @@ public class WorldDaoImplementation implements WorldDao {
         }
     }
 
+    /**
+     * Loads a {@link World} object by its ID, including its associated obstacles, pits, and mines.
+     *
+     * @param worldId the ID of the world to load
+     * @return the {@link World} object, or {@code null} if no world exists with the given ID
+     * @throws SQLException if a database access error occurs
+     */
     @Override
     public World load(int worldId) throws SQLException {
         String sql = "SELECT width, height FROM worlds WHERE id = ?";
@@ -68,6 +87,13 @@ public class WorldDaoImplementation implements WorldDao {
         }
     }
 
+    /**
+     * Retrieves the ID of a world by its name.
+     *
+     * @param name the name of the world
+     * @return the world ID if found, or -1 if no world exists with that name
+     * @throws SQLException if a database access error occurs
+     */
     @Override
     public int getIdByName(String name) throws SQLException {
         String sql = "SELECT id FROM worlds WHERE name = ?";
@@ -79,6 +105,12 @@ public class WorldDaoImplementation implements WorldDao {
         }
     }
 
+    /**
+     * Deletes a world from the database by its ID.
+     *
+     * @param worldId the ID of the world to delete
+     * @throws SQLException if a database access error occurs
+     */
     @Override
     public void deleteById(int worldId) throws SQLException {
         String sql = "DELETE FROM worlds WHERE id = ?";
@@ -88,6 +120,12 @@ public class WorldDaoImplementation implements WorldDao {
         }
     }
 
+    /**
+     * Retrieves a list of all world names in the database, ordered by descending ID.
+     *
+     * @return a {@link List} of world names
+     * @throws SQLException if a database access error occurs
+     */
     @Override
     public List<String> getAllNames() throws SQLException {
         List<String> names = new ArrayList<>();
@@ -101,12 +139,15 @@ public class WorldDaoImplementation implements WorldDao {
         return names;
     }
 
+    /**
+     * Deletes all worlds from the database.
+     *
+     * @throws SQLException if a database access error occurs
+     */
     @Override
     public void clearAll() throws SQLException {
         try (Statement st = connection.createStatement()) {
             st.executeUpdate("DELETE FROM worlds");
         }
     }
-
-
 }

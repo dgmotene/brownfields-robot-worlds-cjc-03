@@ -1,5 +1,12 @@
 package za.co.wethinkcode.domain.utils;
 
+/**
+ * Represents a rectangular area in a 2D coordinate system.
+ * <p>
+ * The area is defined by its top-left corner (x, y) and its dimensions
+ * along the X and Y axes (sizeX and sizeY). This class provides getters
+ * for accessing the position and size of the area.
+ */
 public class Area {
     private final int x;
     private final int y;
