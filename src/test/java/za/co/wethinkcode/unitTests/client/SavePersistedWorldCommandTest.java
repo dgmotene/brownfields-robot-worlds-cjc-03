@@ -55,5 +55,4 @@ public class SavePersistedWorldCommandTest {
         assertEquals(expectedRequestJson, capturedRequestJson,
                 "The JSON request for 'save PersistedWorld' should match the expected structure.");
     }
-
 }

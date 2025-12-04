@@ -51,5 +51,4 @@ public class RestoreWorldCommandTest {
         assertEquals(expectedRequestJson, capturedRequestJson,
                 "The JSON request for 'restore world' should match the expected structure.");
     }
-
 }
