@@ -89,8 +89,19 @@ public class ServerCommandProcessor {
             Map.entry("turn", this::processTurnCommand),
             Map.entry("fire", (name, req) -> processFireCommand(name)),
             Map.entry("reload", (name, req) -> processReloadCommand(name)),
-            Map.entry("repair", (name, req) -> processRepairCommand(name))
+            Map.entry("repair", (name, req) -> processRepairCommand(name)),
+            Map.entry("mine", (name, req) -> processMineCommand(name))
     );
+
+    private String processMineCommand(String robotName) {
+        Robot robot = world.getRobotByName(robotName);
+        if (robot == null) {
+            return createErrorResponse("Robot not found");
+        }
+
+        Command command = commandFactory.createMineCommand(robot);
+        return command.execute();
+    }
 
     private String processRobotCommand(JsonObject request) {
         String robotName = request.get("robot").getAsString();
