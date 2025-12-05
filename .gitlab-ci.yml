@@ -82,6 +82,7 @@ acceptance-tests:
     - make run-robot-world-no-obstacle-2x2
     - make run-robot-world-obstacle-2x2
     - make run-robot-world-obstacle-01-2x2
+    - make run-save-world-test
     - echo "Acceptance tests completed!"
   artifacts:
     paths:
