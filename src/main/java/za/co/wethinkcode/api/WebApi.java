@@ -52,13 +52,13 @@ public class WebApi {
     private void loadSavedWorld(Context ctx) {
         String name = ctx.pathParam("name");
         try {
+
             World loaded = worldRepository.loadWorld(name);
             if (loaded == null) {
                 ctx.status(404).json(error("World '" + name + "' not found"));
                 return;
             }
 
-            // CRITICAL: Switch to the loaded world so both socket + web use same world
             this.currentWorld = loaded;
             ServerConsole.setInitialWorld(loaded); // Make sure socket server sees it too
 
@@ -81,7 +81,7 @@ public class WebApi {
             cmd.put("robot", robotName);
             cmd.put("command", "launch");
 
-            // CORRECT: arguments must be a JSON ARRAY, not object!
+            //JSON ARRAY, not object!
             com.fasterxml.jackson.databind.node.ArrayNode args = mapper.createArrayNode();
             args.add(body.path("type").asText("shooter"));        // default if missing
             args.add(body.path("shields").asText("5"));
