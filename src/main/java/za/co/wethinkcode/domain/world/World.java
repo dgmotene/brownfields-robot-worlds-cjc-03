@@ -10,10 +10,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 import za.co.wethinkcode.domain.utils.Area;
-import za.co.wethinkcode.domain.world.obstacles.Lake;
-import za.co.wethinkcode.domain.world.obstacles.Mountain;
-import za.co.wethinkcode.domain.world.obstacles.Obstacle;
-import za.co.wethinkcode.domain.world.obstacles.Pit;
+import za.co.wethinkcode.domain.world.obstacles.*;
 
 /**
  * Represents the game world with a fixed size, obstacles, and robots.
@@ -30,6 +27,7 @@ public class World {
     private final int maxShots;
     private final List<Obstacle> obstacles;
     private final List<Robot> robots;
+    private final List<Mine> mines;
     private final Random random = new Random();
 
     public World(WorldConfig worldConfig) {
@@ -39,6 +37,7 @@ public class World {
         this.maxShieldStrength = worldConfig.getMaxShieldStrength();
         this.obstacles = new ArrayList<>();
         this.robots = new ArrayList<>();
+        this.mines = new ArrayList<>();
         this.reloadTime = worldConfig.getReloadTime();
         this.repairTime = worldConfig.getRepairTime();
         this.maxShots = worldConfig.getMaxShots();
@@ -156,6 +155,22 @@ public class World {
             }
         }
         return false;
+    }
+
+    // ----- Mine tracking -----
+    public synchronized void addMine(Mine mine) {
+        mines.add(mine);
+    }
+
+    public synchronized Mine getMineAt(Position pos) {
+        for (Mine mine : mines) {
+            if (mine.getX() == pos.getX() && mine.getY() == pos.getY()) return mine;
+        }
+        return null;
+    }
+
+    public synchronized void removeMine(Mine mine) {
+        mines.remove(mine);
     }
 
     /**

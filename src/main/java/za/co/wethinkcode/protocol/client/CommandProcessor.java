@@ -80,7 +80,8 @@ public class CommandProcessor {
             "turn", this::processTurnCommand,
             "fire", this::processFireCommand,
             "reload", this::processReloadCommand,
-            "repair", this::processRepairCommand
+            "repair", this::processRepairCommand,
+            "mine", this::processMineCommand
     );
 
     private String createCommand(String commandName, String[] parts, int expectedMinArgs, boolean hasNumericArg) {
@@ -157,6 +158,10 @@ public class CommandProcessor {
 
     private String processBackCommand(String[] parts) {
         return createCommand("back", parts, 2, true);
+    }
+
+    private String processMineCommand(String[] parts) {
+        return createCommand("mine", parts, 2, false);
     }
 
     private String processTurnCommand(String[] parts) {

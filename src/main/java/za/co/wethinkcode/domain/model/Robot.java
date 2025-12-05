@@ -19,7 +19,7 @@ public class Robot {
      * Enumeration of possible robot statuses.
      */
     public enum Status {
-        NORMAL, RELOAD, REPAIR, DEAD
+        NORMAL, RELOAD, REPAIR, DEAD, SETMINE
     }
 
     /**
