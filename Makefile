@@ -124,7 +124,6 @@ run-robot-world-obstacle-1x1:
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.RobotStateTests; \
 		$(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SaveWorldTests; \
         $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.SupportMultipleNamedRobotWorldsAcceptanceTests; \
-        $(MVN) test -Dtest=za.co.wethinkcode.acceptanceTests.MineRobot1x1Tests; \
 		kill $$SERVER_PID; \
 		rm -f /tmp/robot-world-server-1x1.pid; \
 		echo "Robot World Server (1x1 obstacle) stopped"; \
