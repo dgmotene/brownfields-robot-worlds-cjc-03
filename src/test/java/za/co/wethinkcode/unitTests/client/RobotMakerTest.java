@@ -2,8 +2,8 @@ package za.co.wethinkcode.unitTests.client;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.client.robots.Robot;
-import za.co.wethinkcode.client.robots.RobotMaker;
+import za.co.wethinkcode.domain.robots.Robot;
+import za.co.wethinkcode.domain.robots.RobotMaker;
 
 public class RobotMakerTest {
 

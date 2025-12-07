@@ -1,4 +1,4 @@
-package za.co.wethinkcode.client.robots;
+package za.co.wethinkcode.domain.robots;
 
 import za.co.wethinkcode.domain.model.Direction;
 

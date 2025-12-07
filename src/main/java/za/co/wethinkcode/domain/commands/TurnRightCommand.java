@@ -1,6 +1,5 @@
-package za.co.wethinkcode.client.commands;
+package za.co.wethinkcode.domain.commands;
 
-import za.co.wethinkcode.domain.commands.Command;
 import za.co.wethinkcode.domain.world.World;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.model.Direction;
@@ -8,29 +7,29 @@ import com.google.gson.JsonObject;
 import com.google.gson.Gson;
 
 /**
- * A command that turns the robot 90 degrees to the left (counter-clockwise).
+ * A command that turns the robot 90 degrees to the right (clockwise).
  * Updates the robot's direction and returns the updated state.
  */
 
-public class TurnLeftCommand implements Command {
+public class TurnRightCommand implements Command {
     private final World world;
     private final Robot robot;
     private final Gson gson = new Gson();
 
     /**
-     * Constructs a TurnLeftCommand for the specified robot and world.
+     * Constructs a TurnRightCommand for the specified robot and world.
      *
      * @param world the game world
      * @param robot the robot to turn
      */
 
-    public TurnLeftCommand(World world, Robot robot) {
+    public TurnRightCommand(World world, Robot robot) {
         this.world = world;
         this.robot = robot;
     }
 
     /**
-     * Executes the turn left command.
+     * Executes the turn right command.
      * Updates the robot's direction and returns a JSON response.
      *
      * @return JSON string representing the result of the command
@@ -45,18 +44,19 @@ public class TurnLeftCommand implements Command {
         return createResponse(newDirection);
     }
 
+
     /**
-     * Calculates the new direction after turning 90 degrees left.
+     * Calculates the new direction after turning 90 degrees right.
      *
      * @param currentDirection the robot's current direction
-     * @return the new direction after turning left
+     * @return the new direction after turning right
      */
     private Direction calculateNewDirection(Direction currentDirection) {
         return switch (currentDirection) {
-            case NORTH -> Direction.WEST;
-            case WEST -> Direction.SOUTH;
-            case SOUTH -> Direction.EAST;
-            case EAST -> Direction.NORTH;
+            case NORTH -> Direction.EAST;
+            case EAST -> Direction.SOUTH;
+            case SOUTH -> Direction.WEST;
+            case WEST -> Direction.NORTH;
         };
     }
 
@@ -83,22 +83,22 @@ public class TurnLeftCommand implements Command {
     /**
      * Returns the name of the command.
      *
-     * @return "left"
+     * @return "right"
      */
 
     @Override
     public String getName() {
-        return "left";
+        return "right";
     }
 
     /**
      * Returns a description of the command.
      *
-     * @return a string indicating the robot has turned left
+     * @return a string indicating the robot has turned right
      */
 
     @Override
     public String display() {
-        return "Turned left";
+        return "Turned right";
     }
 }

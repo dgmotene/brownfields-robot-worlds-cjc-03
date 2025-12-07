@@ -2,7 +2,6 @@ package za.co.wethinkcode.domain.commands;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import za.co.wethinkcode.client.commands.StateCommand;
 import za.co.wethinkcode.domain.world.WorldDumper;
 import za.co.wethinkcode.domain.world.obstacles.Obstacle;
 import za.co.wethinkcode.domain.model.Robot;

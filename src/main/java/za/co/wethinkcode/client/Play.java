@@ -4,16 +4,16 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import za.co.wethinkcode.client.utils.Label;
-import za.co.wethinkcode.client.utils.RobotMake;
-import za.co.wethinkcode.client.utils.RobotName;
-import za.co.wethinkcode.client.utils.ServerIp;
-import za.co.wethinkcode.client.utils.ServerPort;
-import za.co.wethinkcode.client.utils.UserCommand;
+import za.co.wethinkcode.domain.utils.Label;
+import za.co.wethinkcode.domain.utils.RobotMake;
+import za.co.wethinkcode.domain.utils.RobotName;
+import za.co.wethinkcode.domain.utils.ServerIp;
+import za.co.wethinkcode.domain.utils.ServerPort;
+import za.co.wethinkcode.domain.utils.UserCommand;
 import za.co.wethinkcode.protocol.client.CommandProcessor;
 import za.co.wethinkcode.client.connection.ClientConnection;
-import za.co.wethinkcode.client.robots.Robot;
-import za.co.wethinkcode.client.robots.RobotMaker;
+import za.co.wethinkcode.domain.robots.Robot;
+import za.co.wethinkcode.domain.robots.RobotMaker;
 
 import java.util.Scanner;
 

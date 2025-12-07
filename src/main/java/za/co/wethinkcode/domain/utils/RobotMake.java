@@ -1,4 +1,4 @@
-package za.co.wethinkcode.client.utils;
+package za.co.wethinkcode.domain.utils;
 
 /**
  * A record that represents a validated robot make/model.

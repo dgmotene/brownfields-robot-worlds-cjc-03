@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import za.co.wethinkcode.client.commands.FireCommand;
+import za.co.wethinkcode.domain.commands.FireCommand;
 import za.co.wethinkcode.domain.model.Direction;
 import za.co.wethinkcode.domain.model.Position;
 import za.co.wethinkcode.domain.model.Robot;

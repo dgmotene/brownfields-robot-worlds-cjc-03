@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import za.co.wethinkcode.domain.world.WorldConfig;
-import za.co.wethinkcode.client.commands.TurnLeftCommand;
+import za.co.wethinkcode.domain.commands.TurnLeftCommand;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.model.Direction;
 import za.co.wethinkcode.domain.model.Position;

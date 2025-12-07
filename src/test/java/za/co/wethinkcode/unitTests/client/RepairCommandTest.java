@@ -5,7 +5,7 @@ import com.google.gson.JsonParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
-import za.co.wethinkcode.client.commands.RepairCommand;
+import za.co.wethinkcode.domain.commands.RepairCommand;
 import za.co.wethinkcode.domain.model.Position;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.world.World;
