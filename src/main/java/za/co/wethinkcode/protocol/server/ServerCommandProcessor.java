@@ -93,6 +93,12 @@ public class ServerCommandProcessor {
             Map.entry("mine", (name, req) -> processMineCommand(name))
     );
 
+    /**
+     * Processes a mine placement command for the specified robot.
+     *
+     * @param robotName the name of the robot placing the mine
+     * @return JSON response indicating success or failure
+     */
     private String processMineCommand(String robotName) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
@@ -103,6 +109,12 @@ public class ServerCommandProcessor {
         return command.execute();
     }
 
+    /**
+     * Routes robot-specific commands to their appropriate handlers.
+     *
+     * @param request the JSON request object containing command details
+     * @return JSON response from the command handler
+     */
     private String processRobotCommand(JsonObject request) {
         String robotName = request.get("robot").getAsString();
         Robot robot = world.getRobotByName(robotName);
@@ -121,6 +133,13 @@ public class ServerCommandProcessor {
         return handler.apply(robotName, request);
     }
 
+    /**
+     * Processes a robot launch command, creating and adding a new robot to the world.
+     *
+     * @param robotName the name of the robot to launch
+     * @param request the JSON request containing launch parameters
+     * @return JSON response indicating launch success or failure
+     */
     private String processLaunchCommand(String robotName, JsonObject request) {
         try {
             if (!request.has("arguments")) {
@@ -162,6 +181,12 @@ public class ServerCommandProcessor {
         }
     }
 
+    /**
+     * Processes a robot look command, providing vision data about the world.
+     *
+     * @param robotName the name of the robot performing the look command
+     * @return JSON response containing vision data
+     */
     private String processLookCommand(String robotName) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
@@ -178,6 +203,12 @@ public class ServerCommandProcessor {
         return gson.toJson(response);
     }
 
+    /**
+     * Processes a robot state command, providing the robot's current state.
+     *
+     * @param robotName the name of the robot requesting its state
+     * @return JSON response containing the robot's state
+     */
     private String processStateCommand(String robotName) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
@@ -190,6 +221,14 @@ public class ServerCommandProcessor {
         return gson.toJson(response);
     }
 
+    /**
+     * Processes movement commands (forward/back) with step validation.
+     *
+     * @param robotName the name of the robot to move
+     * @param request the JSON request containing movement parameters
+     * @param type the type of movement ("forward" or "back")
+     * @return JSON response indicating movement result
+     */
     private String processMovementCommand(String robotName, JsonObject request, String type) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
@@ -216,14 +255,35 @@ public class ServerCommandProcessor {
         return command.execute();
     }
 
+    /**
+     * Processes a forward movement command.
+     *
+     * @param robotName the name of the robot to move forward
+     * @param request the JSON request containing movement parameters
+     * @return JSON response indicating movement result
+     */
     private String processForwardCommand(String robotName, JsonObject request) {
         return processMovementCommand(robotName, request, "forward");
     }
 
+    /**
+     * Processes a back movement command.
+     *
+     * @param robotName the name of the robot to move back
+     * @param request the JSON request containing movement parameters
+     * @return JSON response indicating movement result
+     */
     private String processBackCommand(String robotName, JsonObject request) {
         return processMovementCommand(robotName, request, "back");
     }
 
+    /**
+     * Processes a turn command (left/right).
+     *
+     * @param robotName the name of the robot to turn
+     * @param request the JSON request containing turn parameters
+     * @return JSON response indicating turn result
+     */
     private String processTurnCommand(String robotName, JsonObject request) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
@@ -256,6 +316,12 @@ public class ServerCommandProcessor {
         return command.execute();
     }
 
+    /**
+     * Processes a fire command for the specified robot.
+     *
+     * @param robotName the name of the robot firing
+     * @return JSON response indicating fire result
+     */
     private String processFireCommand(String robotName) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
@@ -266,6 +332,12 @@ public class ServerCommandProcessor {
         return command.execute();
     }
 
+    /**
+     * Processes a reload command for the specified robot.
+     *
+     * @param robotName the name of the robot reloading
+     * @return JSON response indicating reload result
+     */
     private String processReloadCommand(String robotName) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
@@ -276,6 +348,12 @@ public class ServerCommandProcessor {
         return command.execute();
     }
 
+    /**
+     * Processes a repair command for the specified robot.
+     *
+     * @param robotName the name of the robot repairing
+     * @return JSON response indicating repair result
+     */
     private String processRepairCommand(String robotName) {
         Robot robot = world.getRobotByName(robotName);
         if (robot == null) {
@@ -286,6 +364,12 @@ public class ServerCommandProcessor {
         return command.execute();
     }
 
+    /**
+     * Creates a success response for a robot command.
+     *
+     * @param robot the Robot instance
+     * @return JSON response indicating success
+     */
     private String createSuccessResponse(Robot robot) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");
@@ -302,6 +386,12 @@ public class ServerCommandProcessor {
         return gson.toJson(response);
     }
 
+    /**
+     * Creates an error response JSON string.
+     *
+     * @param message the error message
+     * @return JSON error response string
+     */
     private String createErrorResponse(String message) {
         JsonObject response = new JsonObject();
         JsonObject data = new JsonObject();
