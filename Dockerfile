@@ -2,7 +2,7 @@
 FROM eclipse-temurin:21
 
 # ---- Copy the fat-jar (built by Maven) --------------------------
-COPY target/robot-world-0.0.2-jar-with-dependencies.jar /app/robot-worlds.jar
+COPY target/robot-world-*-jar-with-dependencies.jar /app/robot-worlds.jar
 
 # ---- Working directory -------------------------------------------
 WORKDIR /app
