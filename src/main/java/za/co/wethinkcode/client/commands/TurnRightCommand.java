@@ -46,6 +46,12 @@ public class TurnRightCommand implements Command {
     }
 
 
+    /**
+     * Calculates the new direction after turning 90 degrees right.
+     *
+     * @param currentDirection the robot's current direction
+     * @return the new direction after turning right
+     */
     private Direction calculateNewDirection(Direction currentDirection) {
         return switch (currentDirection) {
             case NORTH -> Direction.EAST;
@@ -55,6 +61,12 @@ public class TurnRightCommand implements Command {
         };
     }
 
+    /**
+     * Creates a JSON response indicating successful turn completion.
+     *
+     * @param newDirection the robot's new direction after turning
+     * @return JSON string containing the success response and updated state
+     */
     private String createResponse(Direction newDirection) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");

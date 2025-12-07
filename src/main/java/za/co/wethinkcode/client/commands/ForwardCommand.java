@@ -75,6 +75,14 @@ public class ForwardCommand implements Command {
     }
 
 
+    /**
+     * Calculates the next position when moving forward in the given direction.
+     *
+     * @param position the current position
+     * @param direction the direction to move
+     * @return the next position after moving one step forward
+     * @throws IllegalStateException if the direction is invalid
+     */
     private Position getNextForwardPosition(Position position, Direction direction) {
         int x = position.getX();
         int y = position.getY();
@@ -88,6 +96,11 @@ public class ForwardCommand implements Command {
         };
     }
 
+    /**
+     * Creates a JSON response when the robot successfully completes all movement steps.
+     *
+     * @return JSON string indicating successful completion
+     */
     private String createSuccessResponse() {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");
@@ -100,6 +113,11 @@ public class ForwardCommand implements Command {
         return new Gson().toJson(response);
     }
 
+    /**
+     * Creates a JSON response when the robot moves partially but is then obstructed.
+     *
+     * @return JSON string indicating partial movement due to obstruction
+     */
     private String createPartialMoveResponse() {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");
@@ -112,6 +130,12 @@ public class ForwardCommand implements Command {
         return new Gson().toJson(response);
     }
 
+    /**
+     * Creates a JSON response when the robot cannot move due to immediate obstruction.
+     *
+     * @param direction the direction that was blocked
+     * @return JSON string indicating the robot is at an edge or blocked
+     */
     private String createObstructedResponse(String direction) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");
@@ -124,6 +148,12 @@ public class ForwardCommand implements Command {
         return new Gson().toJson(response);
     }
 
+    /**
+     * Creates a JSON response when the robot is destroyed during movement.
+     *
+     * @param message the destruction message
+     * @return JSON string indicating robot destruction
+     */
     private String createRobotDestroyedResponse(String message) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");

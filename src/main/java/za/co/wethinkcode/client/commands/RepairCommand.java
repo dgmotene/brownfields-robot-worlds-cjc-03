@@ -66,6 +66,12 @@ public class RepairCommand implements Command {
         return createSuccessResponse(repairTime);
     }
 
+    /**
+     * Creates a JSON success response indicating repair has started.
+     *
+     * @param repairTime the time in seconds for the repair to complete
+     * @return JSON string containing the success response
+     */
     private String createSuccessResponse(int repairTime) {
         this.repairTime = repairTime;
         JsonObject response = new JsonObject();
@@ -79,6 +85,12 @@ public class RepairCommand implements Command {
         return new Gson().toJson(response);
     }
 
+    /**
+     * Creates a JSON error response with the specified message.
+     *
+     * @param message the error message to include
+     * @return JSON string containing the error response
+     */
     private String createErrorResponse(String message) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "ERROR");
