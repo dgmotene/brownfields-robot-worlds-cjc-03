@@ -26,6 +26,10 @@ public class MineRobot1x1Tests {
         client.disconnect();
     }
 
+    /**
+     * Tests that a robot can place a mine after exhausting ammunition,
+     * but cannot move forward in a 1x1 world, resulting in shield damage.
+     */
     @Test
     void robotPlacesMineButCannotMoveForward() {
         // Launch robot with no gun (0 shots)

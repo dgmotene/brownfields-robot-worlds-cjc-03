@@ -20,17 +20,21 @@ import java.sql.Connection;
 import java.util.Scanner;
 
 /**
- * Constructs a {@code MainMenu} using the provided {@link Scanner}.
- * Loads world configuration from "config.properties" if available; otherwise, uses default settings.
- *
- * @param {@code Scanner} to capture user input from the console
+ * Main menu interface for the Robot World application.
+ * Provides options to start the client, server, both, or exit the application.
+ * Handles world configuration loading and initialization.
  */
 
 public class MainMenu {
     private final Scanner scanner;
     private final World world;
 
-
+    /**
+     * Constructs a MainMenu using the provided Scanner.
+     * Loads world configuration from "config.properties" if available; otherwise, uses default settings.
+     *
+     * @param scanner Scanner to capture user input from the console
+     */
     public MainMenu(Scanner scanner) {
         this.scanner = scanner;
         World cofiguredWorld;
@@ -64,6 +68,13 @@ public class MainMenu {
         handleChoice(choice);
     }
 
+    /**
+     * Prompts the user for a menu choice and validates the input.
+     * Continues prompting until a valid integer is entered.
+     *
+     * @return the user's menu choice as an integer
+     */
+
     private int getMenuChoice() {
         while (true) {
             try {
@@ -73,6 +84,12 @@ public class MainMenu {
             }
         }
     }
+
+    /**
+     * Handles the user's menu selection and executes the corresponding action.
+     *
+     * @param choice the menu option selected by the user
+     */
 
     private void handleChoice(int choice) {
         switch (choice) {
@@ -95,6 +112,11 @@ public class MainMenu {
         }
     }
 
+
+    /**
+     * Starts the server in a separate thread and initializes the database layer.
+     * Also starts the server console for administrative commands.
+     */
 
     private void startServer() {
         System.out.println("Starting server...");
@@ -120,6 +142,11 @@ public class MainMenu {
         // Start the console with the same world instance
         new ServerConsole(scanner, world, repo, new CommandFactory(world)).start();
     }
+
+    /**
+     * Displays instructions for running both server and client in IntelliJ IDEA.
+     * Provides step-by-step configuration guide for multiple run instances.
+     */
 
     private void startBoth() {
         System.out.println("╔══════════════════════════════════════════════════╗");
@@ -152,6 +179,14 @@ public class MainMenu {
         System.out.println("\nPress Enter to return to menu...");
         scanner.nextLine();
     }
+
+    /**
+     * Starts the server socket and listens for client connections.
+     * Creates a new ClientHandler thread for each connecting client.
+     *
+     * @param world the world instance to share with clients
+     * @throws IOException if server socket creation or client acceptance fails
+     */
 
     private static void startServerThread(World world) throws IOException {
         try (ServerSocket serverSocket = new ServerSocket(5000)) {

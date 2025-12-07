@@ -34,6 +34,10 @@ public class MoveForwardTests {
         client.disconnect();
     }
 
+    /**
+     * Tests that a robot attempting to move beyond the world boundary
+     * receives an appropriate edge detection message.
+     */
     @Test
     void moveAtEdgeOfWorld() {
         // Given that I am connected to a running robot world server

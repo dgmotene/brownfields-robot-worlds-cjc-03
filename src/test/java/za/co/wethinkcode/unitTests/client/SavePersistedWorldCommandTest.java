@@ -20,6 +20,10 @@ public class SavePersistedWorldCommandTest {
         mockClientConnection = mock(ClientConnection.class);
     }
 
+    /**
+     * Tests that the save persisted world command generates the correct JSON request structure.
+     * Verifies the request contains proper command, name, dimensions, and objects for a 6x6 world.
+     */
     @Test
     void testSavePersistedWorldRequestStructure() throws Exception {
         // Arrange: Setup the expected successful response

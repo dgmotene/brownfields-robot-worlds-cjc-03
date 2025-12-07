@@ -29,6 +29,10 @@ public class MineCommandTest {
         world.addRobot(robot);
     }
 
+    /**
+     * Tests that a robot without a gun can successfully place a mine at an empty position.
+     * Verifies the command returns success and appropriate message.
+     */
     @Test
     public void mineAtEmptyPosition() {
         // Reset robot to have no gun
@@ -44,6 +48,10 @@ public class MineCommandTest {
         assertTrue(data.get("message").getAsString().contains("Done"));
     }
 
+    /**
+     * Tests that mine placement fails when the robot's position is blocked by an obstacle.
+     * Verifies the command returns an error with appropriate message.
+     */
     @Test
     void mineBlockedByObstacle() {
         Mountain m = new Mountain(robot.getPosition().getX(), robot.getPosition().getY(), 1, 1);

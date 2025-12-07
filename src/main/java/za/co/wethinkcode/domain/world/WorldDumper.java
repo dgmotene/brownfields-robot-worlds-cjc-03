@@ -38,6 +38,11 @@ public class WorldDumper {
         return worldDump;
     }
 
+    /**
+     * Converts the list of obstacles in the world to a JsonArray.
+     *
+     * @return A JsonArray containing obstacle details.
+     */
     private JsonArray getObstaclesJson() {
         JsonArray obstaclesArray = new JsonArray();
         for (Obstacle obstacle : world.getObstacles()) {
@@ -49,6 +54,11 @@ public class WorldDumper {
         return obstaclesArray;
     }
 
+    /**
+     * Converts the list of robots in the world to a JsonArray.
+     *
+     * @return A JsonArray containing robot details.
+     */
     private JsonArray getRobotsJson() {
         JsonArray robotsArray = new JsonArray();
         for (Robot robot : world.getRobots()) {

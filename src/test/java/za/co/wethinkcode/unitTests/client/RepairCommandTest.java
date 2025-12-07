@@ -47,22 +47,34 @@ class RepairCommandTest {
         repairCommand = new RepairCommand(world, testRobot);
     }
 
+    /**
+     * Tests that getName method returns the correct command name.
+     */
     @Test
     void getNameShouldReturnRepair() {
         assertEquals("repair", repairCommand.getName());
     }
 
+    /**
+     * Tests that display method returns the correct string.
+     */
     @Test
     void displayShouldReturnCorrectString() {
         assertEquals("Instruct the robot to repair its shields", repairCommand.display());
     }
 
+    /**
+     * Tests that execute method sets the robot to repair status.
+     */
     @Test
     void executeShouldSetRobotToRepairStatus() {
         repairCommand.execute();
         assertEquals(Robot.Status.REPAIR, testRobot.getStatus());
     }
 
+    /**
+     * Tests that execute method returns correct JSON response.
+     */
     @Test
     void executeShouldReturnSuccessResponse() {
         String response = repairCommand.execute();
@@ -76,6 +88,9 @@ class RepairCommandTest {
         assertEquals("Done", data.get("message").getAsString());
     }
 
+    /**
+     * Tests that execute method returns correct JSON response when robot is already repairing.
+     */
     @Test
     void executeWhenRobotIsRepairingShouldReturnError() {
         repairCommand.execute(); // Start repair
@@ -86,6 +101,9 @@ class RepairCommandTest {
         assertEquals("Robot is currently busy and cannot repair", jsonResponse.get("message").getAsString());
     }
 
+    /**
+     * Tests that execute method restores shields after repair time.
+     */
     @Test
     @Timeout(value = 3, unit = TimeUnit.SECONDS)
     void executeShouldResetShieldsAfterRepairTime() throws InterruptedException {
@@ -96,6 +114,9 @@ class RepairCommandTest {
         assertEquals(Robot.Status.REPAIR, testRobot.getStatus());
     }
 
+    /**
+     * Tests that execute method handles multiple threads safely.
+     */
     @Test
     void executeShouldHandleMultipleThreadsSafely() throws InterruptedException {
         Thread[] threads = new Thread[5];

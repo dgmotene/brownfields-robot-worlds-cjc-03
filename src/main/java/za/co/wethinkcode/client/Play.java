@@ -46,7 +46,6 @@ public class Play {
      *
      * @param scanner Scanner to read input from the console
      */
-
     public Play(Scanner scanner) {
         this.scanner = scanner;
         this.robotMaker = new RobotMaker();
@@ -58,7 +57,6 @@ public class Play {
      * Starts the simulation session by connecting to the server, deploying the robot,
      * and entering the main command loop.
      */
-
     public void start() {
         welcomeMessage();
         connectToServer();
@@ -71,12 +69,19 @@ public class Play {
         shutdown();
     }
 
+    /**
+     * Displays the welcome banner for the Robot Simulation Console.
+     */
     private void welcomeMessage() {
         System.out.println(BOLD + "\n════════════════════════════════════════════════════");
         System.out.println("      🚀 Welcome to the Robot Simulation Console");
         System.out.println("════════════════════════════════════════════════════" + RESET);
     }
 
+    /**
+     * Prompts the user for server connection details and establishes connection.
+     * Uses default values for localhost:5000 if no input is provided.
+     */
     private void connectToServer() {
         System.out.println(BOLD + "\n🔌 Connect to Server" + RESET);
 
@@ -90,12 +95,26 @@ public class Play {
         }
     }
 
+    /**
+     * Prompts the user with a label and returns input or default value.
+     *
+     * @param label the prompt label to display
+     * @param defaultVal the default value if input is empty
+     * @return the user input or default value
+     */
     private String prompt(Label label, String defaultVal) {
         System.out.print(label.value());
         String input = scanner.nextLine().trim();
         return input.isEmpty() ? defaultVal : input;
     }
 
+    /**
+     * Prompts for a port number with validation and default value.
+     *
+     * @param label the prompt text to display
+     * @param defaultPort the default port if input is empty
+     * @return a valid port number
+     */
     private int promptPort(String label, int defaultPort) {
         while (true) {
             System.out.print(label);
@@ -109,6 +128,10 @@ public class Play {
         }
     }
 
+    /**
+     * Handles robot creation and deployment process.
+     * Prompts for robot name and make, then sets up command processor.
+     */
     private void deployRobot() {
         System.out.println(BOLD + "\n🤖 Deploy Your Robot" + RESET);
 
@@ -124,12 +147,22 @@ public class Play {
         printCommandList();
     }
 
+    /**
+     * Creates a new robot instance based on user input.
+     *
+     * @return a configured Robot instance
+     */
     private Robot createRobot() {
         RobotName name = promptRobotName();
         RobotMake make = promptRobotMake();
         return robotMaker.createRobot(name.value(), make.value());
     }
 
+    /**
+     * Prompts for a valid robot name with validation.
+     *
+     * @return a validated RobotName instance
+     */
     private RobotName promptRobotName() {
         while (true) {
             System.out.print(" Robot name (no spaces): ");
@@ -141,6 +174,11 @@ public class Play {
         }
     }
 
+    /**
+     * Displays available robot makes and prompts for selection.
+     *
+     * @return the selected RobotMake instance
+     */
     private RobotMake promptRobotMake() {
         String[] makes = robotMaker.getStandardMakes();
         System.out.println(" Available Models:");
@@ -162,6 +200,9 @@ public class Play {
         }
     }
 
+    /**
+     * Displays the list of available robot commands to the user.
+     */
     private void printCommandList() {
         System.out.println(BOLD + "\n📜 Available Commands:" + RESET);
         System.out.println(GRAY + " ─────────────────────────────" + RESET);
@@ -178,6 +219,9 @@ public class Play {
         System.out.println(GRAY + " ─────────────────────────────" + RESET);
     }
 
+    /**
+     * Main game loop that processes user commands until exit.
+     */
     private void runGameLoop() {
         while (true) {
             System.out.print("\n" + BOLD + "Enter Command: " + RESET);

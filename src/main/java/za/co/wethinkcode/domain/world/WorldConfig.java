@@ -71,6 +71,9 @@ public class WorldConfig {
         usingDefaults = true;
     }
 
+    /**
+     * Sets default property values for the game world.
+     */
     private void setDefaults() {
         properties.setProperty("WORLD_WIDTH", "100");
         properties.setProperty("WORLD_HEIGHT", "100");
@@ -84,15 +87,31 @@ public class WorldConfig {
         properties.setProperty("MAX_SHOTS", "10");
     }
 
+    /**
+     * Sets the world size for both width and height.
+     *
+     * @param size The size to set for both width and height.
+     */
     public void setWorldSize(int size) {
         properties.setProperty("WORLD_WIDTH", String.valueOf(size));
         properties.setProperty("WORLD_HEIGHT", String.valueOf(size));
     }
 
+    /**
+     * Adds an obstacle to the list of obstacles.
+     *
+     * @param x The x-coordinate of the obstacle.
+     * @param y The y-coordinate of the obstacle.
+     */
     public void addObstacle(int x, int y) {
         obstacles.add(x + "," + y);
     }
 
+    /**
+     * Returns the list of obstacles.
+     *
+     * @return The list of obstacles as strings.
+     */
     public List<String> getObstacles() {
         return new ArrayList<>(obstacles);
     }

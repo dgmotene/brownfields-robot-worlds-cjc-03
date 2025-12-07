@@ -23,6 +23,9 @@ class CommandProcessorTest {
         processor.setRobotDetails("Sniper", "Bot1");
     }
 
+    /**
+     * Tests that launch command is properly converted to valid JSON format.
+     */
     @Test
     void convertToJsonCommand_LaunchCommand_ReturnsValidJson() {
         String result = processor.convertToJsonCommand("launch Sniper Bot1");
@@ -33,6 +36,9 @@ class CommandProcessorTest {
         assertTrue(result.contains("Sniper"), "Should include robot make");
     }
 
+    /**
+     * Tests that unknown commands return appropriate error responses.
+     */
     @Test
     void convertToJsonCommand_UnknownCommand_ReturnsError() {
         String result = processor.convertToJsonCommand("dance Bot1");
@@ -41,6 +47,9 @@ class CommandProcessorTest {
         assertTrue(result.contains("Unknown command"), "Error message should indicate unknown command");
     }
 
+    /**
+     * Tests that empty or whitespace-only input returns an error response.
+     */
     @Test
     void convertToJsonCommand_EmptyInput_ReturnsError() {
         String result = processor.convertToJsonCommand("   ");
@@ -49,6 +58,9 @@ class CommandProcessorTest {
         assertTrue(result.contains("Empty command"), "Error should specify empty command");
     }
 
+    /**
+     * Tests that turn left command is properly converted to valid JSON format.
+     */
     @Test
     void convertToJsonCommand_TurnCommand_Left_ReturnsValidJson() {
         // Launch first to set robot context
@@ -60,6 +72,9 @@ class CommandProcessorTest {
         assertTrue(result.contains("left"), "Should include turn direction");
     }
 
+    /**
+     * Tests that forward command with step count is properly converted to valid JSON format.
+     */
     @Test
     void convertToJsonCommand_ForwardCommand_ReturnsValidJson() {
         processor.convertToJsonCommand("launch Sniper Bot1");
@@ -70,6 +85,9 @@ class CommandProcessorTest {
         assertTrue(result.contains("5"), "Should include step count");
     }
 
+    /**
+     * Tests that look command is properly converted to valid JSON format.
+     */
     @Test
     void convertToJsonCommand_LookCommand_ReturnsValidJson() {
         processor.convertToJsonCommand("launch Sniper Bot1");

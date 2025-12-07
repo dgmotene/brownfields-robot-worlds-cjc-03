@@ -20,6 +20,10 @@ public class RestoreListCommandTest {
         mockClientConnection = mock(ClientConnection.class);
     }
 
+    /**
+     * Tests that the restore list command generates the correct JSON request structure.
+     * Verifies the request contains proper command and action parameters for listing worlds.
+     */
     @Test
     void testRestoreListCommandRequestStructure() throws Exception {
         // Arrange: Setup the expected response (a list of worlds)

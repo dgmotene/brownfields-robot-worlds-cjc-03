@@ -20,6 +20,10 @@ public class RestorePersistedWorldCommandTest {
         mockClientConnection = mock(ClientConnection.class);
     }
 
+    /**
+     * Tests that the restore persisted world command generates the correct JSON request structure.
+     * Verifies the request contains proper command and name parameters for restoring a specific world.
+     */
     @Test
     void testRestorePersistedWorldRequestStructure() throws Exception {
         String worldName = "PersistedWorld";

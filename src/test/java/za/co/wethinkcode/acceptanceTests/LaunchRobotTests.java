@@ -32,6 +32,10 @@ public class LaunchRobotTests {
         client.disconnect();
     }
 
+    /**
+     * Tests that a valid robot launch request succeeds and returns correct position data.
+     * Verifies the robot is placed at position (0,0) in a 1x1 world.
+     */
     @Test
     void validLaunchShouldSucceed(){
         // Given that I am connected to a running Robot Worlds server
@@ -60,6 +64,10 @@ public class LaunchRobotTests {
         assertNotNull(response.get("state"));
     }
 
+    /**
+     * Tests that an invalid launch command (misspelled "luanch") returns an error response
+     * with "Unsupported command" message.
+     */
     @Test
     void invalidLaunchShouldFail(){
         // Given that I am connected to a running Robot Worlds server

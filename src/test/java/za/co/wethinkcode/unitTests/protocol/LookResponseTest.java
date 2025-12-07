@@ -37,6 +37,10 @@ class LookResponseTest {
         lookResponse = new LookResponse(lookCommand, stateCommand);
     }
 
+    /**
+     * Tests that toJson method returns a properly structured JSON response.
+     * Verifies the presence of required top-level fields.
+     */
     @Test
     void toJson_returnsValidStructure() {
         JsonObject response = lookResponse.toJson();
@@ -49,6 +53,10 @@ class LookResponseTest {
         assertEquals("OK", response.get("result").getAsString());
     }
 
+    /**
+     * Tests that the data section of the JSON response contains the correct vision data.
+     * Verifies visibility range, objects array, and individual object details.
+     */
     @Test
     void toJson_dataSectionContainsCorrectVisionData() {
         JsonObject data = lookResponse.toJson().getAsJsonObject("data");
@@ -75,6 +83,10 @@ class LookResponseTest {
         assertEquals(3, secondObject.get("distance").getAsInt());
     }
 
+    /**
+     * Tests that the state section of the JSON response contains the correct robot state.
+     * Verifies position, direction, and status.
+     */
     @Test
     void toJson_stateSectionContainsRobotState() {
         JsonObject state = lookResponse.toJson().getAsJsonObject("state");

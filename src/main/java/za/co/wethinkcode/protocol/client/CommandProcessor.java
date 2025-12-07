@@ -70,7 +70,6 @@ public class CommandProcessor {
     }
 
 
-
     private final Map<String, Function<String[], String>> commandHandlersMap = Map.of(
             "launch", this::processLaunchCommand,
             "look", this::processLookCommand,
@@ -84,6 +83,15 @@ public class CommandProcessor {
             "mine", this::processMineCommand
     );
 
+    /**
+     * Creates a standardized JSON command with validation for robot name and arguments.
+     *
+     * @param commandName the name of the command
+     * @param parts the command parts from user input
+     * @param expectedMinArgs minimum number of arguments required
+     * @param hasNumericArg whether the command expects a numeric argument
+     * @return JSON command string or error response
+     */
     private String createCommand(String commandName, String[] parts, int expectedMinArgs, boolean hasNumericArg) {
         if (parts.length < expectedMinArgs) {
             return createErrorResponse(commandName + " requires more arguments");
@@ -117,6 +125,12 @@ public class CommandProcessor {
         return gson.toJson(command);
     }
 
+    /**
+     * Processes the launch command specifically, validating the make and name.
+     *
+     * @param parts the command parts from user input
+     * @return JSON launch command string or error response
+     */
     private String processLaunchCommand(String[] parts) {
         if (parts.length != 3) {
             return createErrorResponse("Launch requires make and name");
@@ -185,6 +199,12 @@ public class CommandProcessor {
         return createCommand("repair", parts, 2, false);
     }
 
+    /**
+     * Creates an error response JSON string.
+     *
+     * @param message the error message
+     * @return JSON error response string
+     */
     private String createErrorResponse(String message) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "ERROR");

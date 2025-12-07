@@ -7,6 +7,10 @@ import za.co.wethinkcode.domain.world.World;
 
 import java.util.Scanner;
 
+/**
+ * Server console interface for Robot World Server administration.
+ * Provides commands for world management, robot monitoring, and server control.
+ */
 public class ServerConsole {
     private final Scanner scanner;
     private CommandFactory commandFactory;
@@ -23,6 +27,14 @@ public class ServerConsole {
     private static final String GREEN = "\u001B[32m";
     private static final String BOLD = "\u001B[1m";
 
+    /**
+     * Constructs a ServerConsole with the specified dependencies.
+     *
+     * @param scanner the Scanner for reading console input
+     * @param world the current world instance
+     * @param repo the world repository for persistence operations
+     * @param factory the command factory for creating server commands
+     */
     public ServerConsole(Scanner scanner, World world, WorldRepository repo, CommandFactory factory) {
         this.scanner = scanner;
         this.commandFactory = factory;
@@ -31,14 +43,28 @@ public class ServerConsole {
         currentWorld = world;
     }
 
+    /**
+     * Returns the current active world instance.
+     *
+     * @return the current world
+     */
     public static World getCurrentWorld() {
         return currentWorld;
     }
+
+    /**
+     * Sets the initial world instance for the server.
+     *
+     * @param world the world to set as current
+     */
     public static void setInitialWorld(World world) {
         currentWorld = world;
     }
 
 
+    /**
+     * Starts the server console and enters the command processing loop.
+     */
     public void start() {
         System.out.println(BOLD + "\n═══════════════════════════════════════════════");
         System.out.println("   Robot World Server Console Started");
@@ -55,6 +81,11 @@ public class ServerConsole {
         }
     }
 
+    /**
+     * Processes a console command and routes it to the appropriate handler.
+     *
+     * @param input the command input string
+     */
     private void processCommand(String input) {
         String[] parts = input.split("\\s+", 2);
         String cmd = parts[0].toLowerCase();
@@ -80,6 +111,11 @@ public class ServerConsole {
         }
     }
 
+    /**
+     * Handles the purge command to remove a robot from the world.
+     *
+     * @param robotName the name of the robot to purge
+     */
     private void handlePurgeCommand(String robotName) {
         if (robotName.isEmpty()) {
             System.out.println(RED + "Please provide the robot name to purge." + RESET);
@@ -98,6 +134,11 @@ public class ServerConsole {
         System.out.println(GREEN + "Robot '" + robotName + "' has been purged from the world." + RESET);
     }
 
+    /**
+     * Handles the save command to persist the current world.
+     *
+     * @param worldName the name to save the world as
+     */
     private void handleSaveCommand(String worldName){
         if (worldName.isEmpty()) {
             System.out.println(RED + "Usage: save <name>" + RESET);
@@ -108,8 +149,11 @@ public class ServerConsole {
                 System.out.println(RED + "Failed to save: " + e.getMessage() + RESET);
             }
         }
-
     }
+
+    /**
+     * Handles the worlds command to list all saved worlds.
+     */
     private void handleWorldsCommand(){
         try {
             worldRepository.listWorlds();
@@ -117,6 +161,10 @@ public class ServerConsole {
             System.out.println(RED + "Error listing worlds" + RESET);
         }
     }
+
+    /**
+     * Handles the clear command to delete all saved worlds.
+     */
     private void handleClearCommand(){
         try {
             worldRepository.clearAll();
@@ -124,6 +172,12 @@ public class ServerConsole {
                 System.out.println(RED + "Failed to clear worlds" + RESET);
         }
     }
+
+    /**
+     * Handles the restore command to load a saved world.
+     *
+     * @param worldName the name of the world to restore
+     */
     private void handleRestoreCommand(String worldName){
 
         if (worldName.isEmpty()) {
@@ -147,12 +201,18 @@ public class ServerConsole {
         }
     }
 
+    /**
+     * Handles the quit command to shut down the server.
+     */
     private void handleQuitCommand() {
         System.out.println(YELLOW + "\nDisconnecting all robots and shutting down..." + RESET);
         commandFactory.createQuitCommand().execute();
         isRunning = false;
     }
 
+    /**
+     * Displays the help message with available console commands.
+     */
     private void showHelp() {
         System.out.println(BOLD + "\nServer Commands:" + RESET);
         System.out.println(WHITE + "────────────────────────────────" + RESET);

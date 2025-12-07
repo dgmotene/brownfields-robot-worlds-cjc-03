@@ -9,6 +9,11 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class SaveAndRestoreCustomWorldTests {
 
+    /**
+     * Tests the complete save and restore workflow for a custom world.
+     * Verifies that a world can be saved with custom dimensions and objects,
+     * listed in available worlds, and successfully restored.
+     */
     @Test
     @DisplayName("Save custom world then restore it")
     void testSaveAndRestoreCustomWorld() {

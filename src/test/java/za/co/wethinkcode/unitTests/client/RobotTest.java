@@ -14,6 +14,10 @@ public class RobotTest {
         robot = new Robot("TestBot", "Sniper", 0, 0, Direction.NORTH);
     }
 
+    /**
+     * Tests that the Robot constructor properly initializes all properties.
+     * Verifies name, make, position, and direction are set correctly.
+     */
     @Test
     public void constructor_InitializesCorrectly() {
         assertEquals("TestBot", robot.getName());
@@ -22,6 +26,10 @@ public class RobotTest {
         assertEquals(Direction.NORTH, robot.getDirection());
     }
 
+    /**
+     * Tests that the Robot's toString method returns a properly formatted string.
+     * This ensures that the Robot's state is correctly represented as a string.
+     */
     @Test
     public void toString_ReturnsFormattedString() {
         String expected = "Robot[name=TestBot, make=Sniper, position=(0,0), facing=NORTH]";

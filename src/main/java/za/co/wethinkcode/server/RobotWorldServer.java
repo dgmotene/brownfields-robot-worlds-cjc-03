@@ -22,6 +22,12 @@ import java.util.Scanner;
  */
 public class RobotWorldServer {
 
+    /**
+     * The main entry point of the application.
+     * Parses command-line arguments, initializes the world, and starts the server.
+     *
+     * @param args Command-line arguments for server configuration.
+     */
     public static void main(String[] args) {
         ServerConfig config = new ServerConfig();
         CommandLine cmd = new CommandLine(config);
@@ -79,6 +85,14 @@ public class RobotWorldServer {
         }
     }
 
+    /**
+     * Starts the server socket and listens for client connections.
+     * Creates a new ClientHandler thread for each connecting client.
+     *
+     * @param world the world instance to share with clients
+     * @param port the port number to listen on
+     * @throws IOException if server socket creation or client acceptance fails
+     */
     private static void startServer(World world, int port) throws IOException {
         try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Robot World Server running on port " + port);

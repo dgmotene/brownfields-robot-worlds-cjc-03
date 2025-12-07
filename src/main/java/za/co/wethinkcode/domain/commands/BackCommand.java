@@ -65,7 +65,13 @@ public class BackCommand implements Command {
         }
     }
 
-
+    /**
+     * Calculates the next backward position based on the robot's current position and direction.
+     *
+     * @param position the robot's current position
+     * @param direction the robot's current direction
+     * @return the new position one step backward
+     */
     private Position getNextBackwardPosition(Position position, Direction direction) {
         int x = position.getX();
         int y = position.getY();
@@ -79,6 +85,10 @@ public class BackCommand implements Command {
         };
     }
 
+    /**
+     * Creates a JSON response representing a successful backward movement.
+     * @return a JSON string indicating success
+     */
     private String createSuccessResponse() {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");
@@ -91,6 +101,10 @@ public class BackCommand implements Command {
         return new Gson().toJson(response);
     }
 
+    /**
+     * Creates a JSON response for partial movement when an obstacle is encountered mid-way.
+     * @return a JSON string indicating partial movement
+     */
     private String createPartialMoveResponse() {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");
@@ -103,6 +117,11 @@ public class BackCommand implements Command {
         return new Gson().toJson(response);
     }
 
+    /**
+     * Creates a JSON response for an obstruction when the robot tries to move out of bounds.
+     * @param direction the direction the robot tried to move
+     * @return a JSON string indicating the obstruction
+     */
     private String createObstructedResponse(String direction) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");
@@ -115,6 +134,11 @@ public class BackCommand implements Command {
         return new Gson().toJson(response);
     }
 
+    /**
+     * Creates a JSON response for when the robot is destroyed during the command execution.
+     * @param message the message describing the destruction
+     * @return a JSON string indicating the robot's destruction
+     */
     private String createRobotDestroyedResponse(String message) {
         JsonObject response = new JsonObject();
         response.addProperty("result", "OK");

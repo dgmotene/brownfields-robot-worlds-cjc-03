@@ -51,6 +51,13 @@ public class ClientHandler extends Thread {
         }
     }
 
+    /**
+     * Processes commands from the client until the client disconnects or an error occurs.
+     *
+     * @param in the input stream reader for the client socket
+     * @param out the output stream writer for the client socket
+     * @throws IOException if an I/O error occurs
+     */
     private void processClientCommands(BufferedReader in, PrintWriter out) throws IOException {
         String inputLine;
         while ((inputLine = in.readLine()) != null) {
@@ -59,6 +66,9 @@ public class ClientHandler extends Thread {
         }
     }
 
+    /**
+     * Closes the client socket and removes any associated robots.
+     */
     private void closeClientSocket() {
         try {
             // Remove ALL robots launched by this client
