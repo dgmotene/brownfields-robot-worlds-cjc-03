@@ -24,16 +24,25 @@ class TurnRightCommandTest {
         command = new TurnRightCommand(world, robot);
     }
 
+    /**
+     * Tests that getName method returns the correct command name.
+     */
     @Test
     void getNameShouldReturnRight() {
         assertEquals("right", command.getName());
     }
 
+    /**
+     * Tests that display method returns the correct display string.
+     */
     @Test
     void displayShouldReturnTurnedRight() {
         assertEquals("Turned right", command.display());
     }
 
+    /**
+     * Tests that execute method returns the correct JSON response.
+     */
     @Test
     void executeShouldTurnNorthToEast() {
         robot.setDirection(Direction.NORTH);
@@ -42,6 +51,9 @@ class TurnRightCommandTest {
         verifyResponse(response, Direction.EAST);
     }
 
+    /**
+     * Tests that execute method returns the correct JSON response.
+     */
     @Test
     void executeShouldTurnEastToSouth() {
         robot.setDirection(Direction.EAST);
@@ -50,6 +62,9 @@ class TurnRightCommandTest {
         verifyResponse(response, Direction.SOUTH);
     }
 
+    /**
+     * Tests that execute method returns the correct JSON response.
+     */
     @Test
     void executeShouldTurnSouthToWest() {
         robot.setDirection(Direction.SOUTH);
@@ -58,6 +73,9 @@ class TurnRightCommandTest {
         verifyResponse(response, Direction.WEST);
     }
 
+    /**
+     * Tests that execute method returns the correct JSON response.
+     */
     @Test
     void executeShouldTurnWestToNorth() {
         robot.setDirection(Direction.WEST);
@@ -66,6 +84,12 @@ class TurnRightCommandTest {
         verifyResponse(response, Direction.NORTH);
     }
 
+    /**
+     * Helper method to verify the JSON response.
+     *
+     * @param jsonResponse the JSON response to verify
+     * @param expectedDirection the expected direction after turning
+     */
     private void verifyResponse(String jsonResponse, Direction expectedDirection) {
         JsonObject response = JsonParser.parseString(jsonResponse).getAsJsonObject();
 

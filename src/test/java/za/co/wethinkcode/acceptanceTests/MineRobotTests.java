@@ -24,6 +24,10 @@ public class MineRobotTests {
         client.disconnect();
     }
 
+    /**
+     * Tests that a robot can successfully place a mine after exhausting all ammunition.
+     * Verifies the robot moves forward one step after mine placement.
+     */
     @Test
     void placeMineWithoutGun() {
         // Launch robot with no shots (no gun)
@@ -67,6 +71,10 @@ public class MineRobotTests {
         assertEquals(1, state.get("position").get(1).asInt());
     }
 
+    /**
+     * Tests that a robot with remaining ammunition cannot place mines.
+     * Verifies the appropriate error message is returned.
+     */
     @Test
     void robotWithGunCannotMine() {
         // Launch robot with a weapon (e.g. "shooter")

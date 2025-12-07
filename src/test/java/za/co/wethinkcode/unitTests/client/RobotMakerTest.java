@@ -6,6 +6,11 @@ import za.co.wethinkcode.client.robots.Robot;
 import za.co.wethinkcode.client.robots.RobotMaker;
 
 public class RobotMakerTest {
+
+    /**
+     * Tests that createRobot method properly creates a robot with valid input.
+     * Verifies the robot has correct name, make, and default position.
+     */
     @Test
     public void createRobot_ValidInput_ReturnsRobot() {
         RobotMaker maker = new RobotMaker();
@@ -16,6 +21,10 @@ public class RobotMakerTest {
         assertEquals(0, robot.getX()); // Default position
     }
 
+    /**
+     * Tests that getStandardMakes method returns the correct array of available robot makes.
+     * Verifies all expected robot types are included in the correct order.
+     */
     @Test
     public void getStandardMakes_ReturnsCorrectArray() {
         String[] expected = {"Sniper", "Defender", "Trunk", "Razor"};

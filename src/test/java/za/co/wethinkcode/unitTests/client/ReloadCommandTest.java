@@ -21,6 +21,11 @@ class ReloadCommandTest {
     private Robot testRobot;
     private ReloadCommand reloadCommand;
 
+    /**
+     * Creates a test world with specific configuration for reload testing.
+     *
+     * @return configured World instance for testing
+     */
     private World createTestWorld() {
         WorldConfig config = new WorldConfig() {{
             properties.setProperty("WORLD_WIDTH", "100");
@@ -36,6 +41,10 @@ class ReloadCommandTest {
         return new World(config);
     }
 
+    /**
+     * Sets up the test environment before each test.
+     * Creates a test world, a test robot, and a ReloadCommand instance.
+     */
     @BeforeEach
     void setUp() {
         world = createTestWorld();//use the world we set up
@@ -44,22 +53,34 @@ class ReloadCommandTest {
         reloadCommand = new ReloadCommand(world, testRobot);
     }
 
+    /**
+     * Tests that getName method returns the correct command name.
+     */
     @Test
     void getNameShouldReturnReload() {
         assertEquals("reload", reloadCommand.getName());
     }
 
+    /**
+     * Tests that display method returns the correct description string.
+     */
     @Test
     void displayShouldReturnCorrectString() {
         assertEquals("Reload weapons", reloadCommand.display());
     }
 
+    /**
+     * Tests that execute method sets the robot status to RELOAD.
+     */
     @Test
     void executeShouldSetRobotToReloadStatus() {
         reloadCommand.execute();
         assertEquals(Robot.Status.RELOAD, testRobot.getStatus());
     }
 
+    /**
+     * Tests that execute method returns the correct success response.
+     */
     @Test
     void executeShouldReturnSuccessResponse() {
         String response = reloadCommand.execute();
@@ -74,6 +95,9 @@ class ReloadCommandTest {
         assertEquals(5, data.get("reloadTime").getAsInt());
     }
 
+    /**
+     * Tests that execute method returns the correct error response when the robot is busy.
+     */
     @Test
     void executeWhenRobotIsReloadingShouldReturnError() {
         // First execution - should succeed
@@ -88,6 +112,9 @@ class ReloadCommandTest {
                 jsonResponse.get("message").getAsString());
     }
 
+    /**
+     * Tests that execute method refills the robot's shots after the reload time.
+     */
     @Test
     @Timeout(value = 3000, unit = TimeUnit.MILLISECONDS)
     void executeShouldResetShotsAfterReloadTime() throws InterruptedException {
@@ -100,6 +127,9 @@ class ReloadCommandTest {
         assertEquals(Robot.Status.RELOAD, testRobot.getStatus());
     }
 
+    /**
+     * Tests that createSuccessResponse method formats the response correctly.
+     */
     @Test
     void createSuccessResponseShouldContainCorrectData() {
         String response = reloadCommand.createSuccessResponse(2);
@@ -112,6 +142,9 @@ class ReloadCommandTest {
         assertEquals(2, data.get("reloadTime").getAsInt());
     }
 
+    /**
+     * Tests that createErrorResponse method formats the error response correctly.
+     */
     @Test
     void createErrorResponseShouldContainCorrectMessage() {
         String errorMessage = "Test error message";
@@ -122,6 +155,9 @@ class ReloadCommandTest {
         assertEquals(errorMessage, jsonResponse.get("message").getAsString());
     }
 
+    /**
+     * Tests that execute method handles multiple threads safely.
+     */
     @Test
     void executeShouldHandleMultipleThreadsSafely() throws InterruptedException {
         // Create multiple threads to test thread safety

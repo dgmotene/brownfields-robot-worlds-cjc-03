@@ -21,6 +21,13 @@ public class FireCommandTest {
     private World world;
     private Robot shooter;
 
+    /**
+     * Creates a test world with specific dimensions and configuration for fire testing.
+     *
+     * @param width the width of the test world
+     * @param height the height of the test world
+     * @return configured World instance for testing
+     */
     private World createTestWorld(int width, int height) {
         WorldConfig config = new WorldConfig() {{
             properties.setProperty("WORLD_WIDTH", String.valueOf(width));
@@ -49,6 +56,9 @@ public class FireCommandTest {
         world.addRobot(shooter);
     }
 
+    /**
+     * Tests that shot distance is calculated correctly and shots are decremented after firing.
+     */
     @Test
     public void testShotDistanceCalculation() {
         shooter.setShots(1);
@@ -60,6 +70,9 @@ public class FireCommandTest {
         assertEquals(0, shooter.getShots());
     }
 
+    /**
+     * Tests that firing with no ammunition returns an appropriate error response.
+     */
     @Test
     public void testNoShotsAvailable() {
         shooter.setShots(0);  // Set shooter shots to 0
@@ -73,6 +86,9 @@ public class FireCommandTest {
         assertEquals("No shots available", response.get("message").getAsString());
     }
 
+    /**
+     * Tests that firing with no target in range results in a miss response.
+     */
     @Test
     void testFireMiss() {
         // Only shooter in world (no target)
@@ -85,6 +101,10 @@ public class FireCommandTest {
         assertEquals(2, response.getAsJsonObject("state").get("shots").getAsInt(), "Shots should be decremented");
     }
 
+    /**
+     * Tests firing at a target robot within range.
+     * Currently, expects a miss due to implementation specifics.
+     */
     @Test
     public void testFireHitRobot() {
         // Create a target robot to simulate hit
@@ -113,6 +133,9 @@ public class FireCommandTest {
     }
 
 
+    /**
+     * Tests that firing at a target blocked by an obstacle results in a miss response.
+     */
     @Test
     public void testShotBlockedByObstacle() {
         // Simulate an obstacle by creating a target robot in the way
@@ -136,6 +159,9 @@ public class FireCommandTest {
         assertEquals("Miss", response.getAsJsonObject("data").get("message").getAsString());
     }
 
+    /**
+     * Tests that shots are decremented after firing.
+     */
     @Test
     public void testShotsDecrementedAfterFiring() {
         int initialShots = shooter.getShots();

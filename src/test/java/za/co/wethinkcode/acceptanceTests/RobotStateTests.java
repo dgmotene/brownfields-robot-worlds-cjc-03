@@ -33,8 +33,10 @@ public class RobotStateTests {
         client.disconnect();
     }
 
-
-
+    /**
+     * Tests that the state command returns correct robot information
+     * when the robot exists in the world.
+     */
     @Test
     void robotExistsInWorld() {
         // Given that I am connected to a running robot world server
@@ -71,7 +73,10 @@ public class RobotStateTests {
 
     }
 
-    
+    /**
+     * Tests that the state command returns an error message
+     * when querying a robot that doesn't exist in the world.
+     */
     @Test
     void robotNotInWorld() {
         // Given that I am connected to a running robot world server

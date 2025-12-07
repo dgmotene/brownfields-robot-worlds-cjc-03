@@ -26,16 +26,25 @@ class TurnLeftCommandTest {
         command = new TurnLeftCommand(world, robot);
     }
 
+    /**
+     * Tests that getName method returns the correct command name.
+     */
     @Test
     void getNameShouldReturnLeft() {
         assertEquals("left", command.getName());
     }
 
+    /**
+     * Tests that display method returns the correct display string.
+     */
     @Test
     void displayShouldReturnTurnedLeft() {
         assertEquals("Turned left", command.display());
     }
 
+    /**
+     * Tests that execute method returns the correct JSON response.
+     */
     @Test
     void executeShouldTurnNorthToWest() {
         robot.setDirection(Direction.NORTH);
@@ -44,6 +53,9 @@ class TurnLeftCommandTest {
         verifyResponse(response, Direction.WEST);
     }
 
+    /**
+     * Tests that turning left from west direction results in south direction.
+     */
     @Test
     void executeShouldTurnWestToSouth() {
         robot.setDirection(Direction.WEST);
@@ -52,6 +64,9 @@ class TurnLeftCommandTest {
         verifyResponse(response, Direction.SOUTH);
     }
 
+    /**
+     * Tests that turning left from south direction results in east direction.
+     */
     @Test
     void executeShouldTurnSouthToEast() {
         robot.setDirection(Direction.SOUTH);
@@ -60,6 +75,9 @@ class TurnLeftCommandTest {
         verifyResponse(response, Direction.EAST);
     }
 
+    /**
+     * Tests that turning left from east direction results in north direction.
+     */
     @Test
     void executeShouldTurnEastToNorth() {
         robot.setDirection(Direction.EAST);
@@ -68,6 +86,12 @@ class TurnLeftCommandTest {
         verifyResponse(response, Direction.NORTH);
     }
 
+    /**
+     * Verifies the JSON response for the turn left command.
+     *
+     * @param jsonResponse the JSON response string
+     * @param expectedDirection the expected direction after turning left
+     */
     private void verifyResponse(String jsonResponse, Direction expectedDirection) {
         JsonObject response = JsonParser.parseString(jsonResponse).getAsJsonObject();
 

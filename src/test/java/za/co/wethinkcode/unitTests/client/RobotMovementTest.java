@@ -25,10 +25,22 @@ public class RobotMovementTest {
         world.addRobot(robot);
     }
 
+    /**
+     * Helper method to assert the robot's current position.
+     *
+     * @param x expected x-coordinate
+     * @param y expected y-coordinate
+     */
     private void assertPosition(int x, int y) {
         assertEquals(new Position(x, y), robot.getPosition());
     }
 
+    /**
+     * Helper method to assert that a response contains the expected message.
+     *
+     * @param response the JSON response string
+     * @param expected the expected message content
+     */
     private void assertResponseMessage(String response, String expected) {
         assertTrue(response.contains("\"message\":\"" + expected + "\""),
                 "Response should contain message: " + expected);

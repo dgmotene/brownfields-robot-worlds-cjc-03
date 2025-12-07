@@ -37,6 +37,12 @@ public class ClientConnectionTest {
         });
     }
 
+    /**
+     * Handles individual client connections for the test server.
+     * Implements a simple echo protocol for testing purposes.
+     *
+     * @param clientSocket the client socket to handle
+     */
     private static void handleClient(Socket clientSocket) {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
              PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
@@ -70,6 +76,9 @@ public class ClientConnectionTest {
         }
     }
 
+    /**
+     * Tests that connection to a valid server succeeds and returns true.
+     */
     @Test
     @Timeout(5)
     void connect_ValidServer_ReturnsTrue() throws InterruptedException {
@@ -77,6 +86,9 @@ public class ClientConnectionTest {
         assertTrue(client.isConnected());
     }
 
+    /**
+     * Tests that messages can be sent when connected to a server.
+     */
     @Test
     @Timeout(5)
     void send_WhenConnected_MessageSent() throws InterruptedException {
@@ -85,6 +97,9 @@ public class ClientConnectionTest {
         assertTrue(client.isConnected());
     }
 
+    /**
+     * Tests that disconnection from an active connection works cleanly.
+     */
     @Test
     @Timeout(5)
     void disconnect_WithActiveConnection_ClosesCleanly() throws InterruptedException {
@@ -98,6 +113,10 @@ public class ClientConnectionTest {
         assertTrue(client.isConnected());
     }
 
+    /**
+     * Tests that messages can be received from the server.
+     * Verifies the echo response is properly received.
+     */
     @Test
     @Timeout(5)
     void receive_WhenServerSendsMessage_GetsResponse() throws InterruptedException {
@@ -116,6 +135,9 @@ public class ClientConnectionTest {
         assertTrue(response.contains("ECHO: test"));
     }
 
+    /**
+     * Tests that isConnected returns false when not connected.
+     */
     @Test
     @Timeout(5)
     void isConnected_WhenNotConnected_ReturnsFalse() {

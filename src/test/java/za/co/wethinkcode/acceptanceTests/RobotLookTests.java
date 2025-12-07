@@ -34,6 +34,10 @@ public class RobotLookTests {
         client.disconnect();
     }
 
+    /**
+     * Tests that the look command returns only world edges when no obstacles
+     * or other robots are present in the world.
+     */
     @Test
     void LookCommandShouldSeeOnlyEdges(){
         //Given that I'm connected to a running robot worlds server

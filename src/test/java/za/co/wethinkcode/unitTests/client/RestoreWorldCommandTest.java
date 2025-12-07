@@ -20,6 +20,10 @@ public class RestoreWorldCommandTest {
         mockClientConnection = mock(ClientConnection.class);
     }
 
+    /**
+     * Tests that the restore world command generates the correct JSON request structure.
+     * Verifies the request contains proper command and name parameters for restoring a world.
+     */
     @Test
     void testRestoreWorldCommandRequestStructure() throws Exception {
         String worldName = "MyWorld";

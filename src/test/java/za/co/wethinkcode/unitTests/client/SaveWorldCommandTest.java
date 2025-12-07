@@ -20,6 +20,10 @@ public class SaveWorldCommandTest {
         mockClientConnection = mock(ClientConnection.class);
     }
 
+    /**
+     * Tests that the save world command generates the correct JSON request structure.
+     * Verifies the request contains proper command, name, dimensions, and objects.
+     */
     @Test
     void testSaveWorldCommandRequestStructure() throws Exception {
         // Arrange: Set the expected successful response
