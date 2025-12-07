@@ -99,6 +99,12 @@ public class DumpCommand implements Command {
         return sb.toString();
     }
 
+    /**
+     * Formats a single robot's details for display.
+     *
+     * @param robot the robot to format
+     * @return formatted string with robot details
+     */
     private String formatRobot(Robot robot) {
         StateCommand state = new StateCommand(robot);
         String color = robot.getStatus() == Robot.Status.DEAD ? "\u001B[31m" : "\u001B[32m";

@@ -60,6 +60,15 @@ public class ObstacleGenerator {
         return obstacles;
     }
 
+    /**
+     * Creates a random obstacle of a specific type at the given position and size.
+     *
+     * @param x      The x-coordinate of the obstacle.
+     * @param y      The y-coordinate of the obstacle.
+     * @param width  The width of the obstacle.
+     * @param height The height of the obstacle.
+     * @return A randomly generated obstacle.
+     */
     private Obstacle createRandomObstacle(int x, int y, int width, int height) {
         // 0 = Mountain, 1 = Lake, 2 = Pit
         int type = random.nextInt(3);
@@ -72,6 +81,13 @@ public class ObstacleGenerator {
         };
     }
 
+    /**
+     * Checks if two obstacles overlap.
+     *
+     * @param a The first obstacle.
+     * @param b The second obstacle.
+     * @return true if the obstacles overlap, false otherwise.
+     */
     private boolean overlaps(Obstacle a, Obstacle b) {
         return a.getX() < b.getX() + b.getWidth() &&
                 a.getX() + a.getWidth() > b.getX() &&

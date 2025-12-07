@@ -53,6 +53,13 @@ public class World {
         }
     }
 
+    /**
+     * Generates obstacles based on the specified counts.
+     *
+     * @param mountains the number of mountains to generate
+     * @param lakes     the number of lakes to generate
+     * @param pits      the number of pits to generate
+     */
     private void generateObstacles(int mountains, int lakes, int pits) {// generates each obs
         Set<Position> occupiedPositions = new HashSet<>();
 
@@ -72,6 +79,13 @@ public class World {
         }
     }
 
+    /**
+     * Creates a random obstacle of a specific type within the world's boundaries.
+     *
+     * @param type        the type of obstacle to create
+     * @param occupied    the set of positions that are already occupied
+     * @return a randomly generated obstacle
+     */
     private Obstacle createRandomObstacle(String type, Set<Position> occupied) {
         int maxAttempts = 100;
         int attempts = 0;
@@ -162,6 +176,12 @@ public class World {
         mines.add(mine);
     }
 
+    /**
+     * Retrieves the mine at the specified position, if any.
+     *
+     * @param pos the position to check for a mine
+     * @return the mine at the position, or null if no mine exists
+     */
     public synchronized Mine getMineAt(Position pos) {
         for (Mine mine : mines) {
             if (mine.getX() == pos.getX() && mine.getY() == pos.getY()) return mine;
@@ -169,6 +189,11 @@ public class World {
         return null;
     }
 
+    /**
+     * Removes a mine from the world.
+     *
+     * @param mine The mine to remove.
+     */
     public synchronized void removeMine(Mine mine) {
         mines.remove(mine);
     }
@@ -192,6 +217,15 @@ public class World {
         return visible;
     }
 
+    /**
+     * Determines if an obstacle is visible to a robot based on its position and
+     * direction.
+     *
+     * @param obstacle  The obstacle to check.
+     * @param robotPos  The position of the robot.
+     * @param facing    The direction the robot is facing.
+     * @return True if the obstacle is visible; false otherwise.
+     */
     private boolean isObstacleVisible(Obstacle obstacle, Position robotPos, Direction facing) {
         int dx = obstacle.getX() - robotPos.getX();
         int dy = obstacle.getY() - robotPos.getY();
