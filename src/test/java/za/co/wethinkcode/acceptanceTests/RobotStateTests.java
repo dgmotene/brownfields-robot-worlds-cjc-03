@@ -6,10 +6,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import za.co.wethinkcode.client.connection.ClientConnection;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
 
 /*@Description
@@ -67,8 +63,8 @@ public class RobotStateTests {
         assertNotNull(stateResponse.get("state"));
         assertEquals(0, stateResponse.get("state").get("position").get(0).asInt());
         assertEquals(0, stateResponse.get("state").get("position").get(1).asInt());
-        assertEquals(0, stateResponse.get("state").get("shots").asInt());
-        assertEquals(0, stateResponse.get("state").get("shields").asInt());
+        assertEquals(5, stateResponse.get("state").get("shots").asInt());
+        assertEquals(5, stateResponse.get("state").get("shields").asInt());
         assertEquals("NORTH", stateResponse.get("state").get("direction").asText());
 
     }
