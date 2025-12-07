@@ -115,7 +115,7 @@ release:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   before_script:
-    - apk add --no-cache curl jq git
+    - apk add --no-cache curl jq git zip
     - git fetch --tags --force
   script:
     - |
