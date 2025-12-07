@@ -1,8 +1,7 @@
-package za.co.wethinkcode.client.commands;
+package za.co.wethinkcode.domain.commands;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import za.co.wethinkcode.domain.commands.Command;
 import za.co.wethinkcode.domain.utils.MovementValidator;
 import za.co.wethinkcode.domain.utils.RobotDestroyedException;
 import za.co.wethinkcode.domain.model.Direction;
@@ -10,26 +9,34 @@ import za.co.wethinkcode.domain.model.Position;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.world.World;
 
+
 /**
- * A command that moves the robot backward by a specified number of steps.
- * Each step is validated to prevent movement through obstacles.
+ * A command that moves the robot forward in its current direction.
+ * Validates each step and handles obstructions or destruction.
  */
 
-public class BackCommand implements Command {
+public class ForwardCommand implements Command {
     private final World world;
     private final Robot robot;
     private final int steps;
 
-    public BackCommand(World world, Robot robot, int steps) {
+    /**
+     * Constructs a {@code ForwardCommand}.
+     *
+     * @param world the world in which the robot operates
+     * @param robot the robot executing the command
+     * @param steps the number of steps to move forward
+     */
+
+    public ForwardCommand(World world, Robot robot, int steps) {
         this.world = world;
         this.robot = robot;
         this.steps = steps;
     }
 
     /**
-     * Executes the command by moving the robot backward.
-     * Validates each step and returns a response based on success,
-     * obstruction, or destruction.
+     * Executes the forward command.
+     * Moves the robot step-by-step, checking for obstacles.
      *
      * @return a JSON string representing the result of the command
      */
@@ -44,7 +51,7 @@ public class BackCommand implements Command {
             int actualStepsMoved = 0;
 
             for (int i = 0; i < steps; i++) {
-                next = getNextBackwardPosition(current, robot.getDirection());
+                next = getNextForwardPosition(current, robot.getDirection());
 
                 if (MovementValidator.isBlocked(next, robot, world)) {
                     if (actualStepsMoved > 0) {
@@ -67,15 +74,15 @@ public class BackCommand implements Command {
     }
 
 
-    private Position getNextBackwardPosition(Position position, Direction direction) {
+    private Position getNextForwardPosition(Position position, Direction direction) {
         int x = position.getX();
         int y = position.getY();
 
         return switch (direction) {
-            case NORTH -> new Position(x, y - 1);
-            case EAST -> new Position(x - 1, y);
-            case SOUTH -> new Position(x, y + 1);
-            case WEST -> new Position(x + 1, y);
+            case NORTH -> new Position(x, y + 1);
+            case EAST -> new Position(x + 1, y);
+            case SOUTH -> new Position(x, y - 1);
+            case WEST -> new Position(x - 1, y);
             default -> throw new IllegalStateException("Invalid direction");
         };
     }
@@ -131,20 +138,22 @@ public class BackCommand implements Command {
     /**
      * Returns the name of the command.
      *
-     * @return the string {@code "back"}
+     * @return the string {@code "forward"}
      */
+
     @Override
     public String getName() {
-        return "back";
+        return "forward";
     }
 
     /**
      * Returns a human-readable description of the command.
      *
-     * @return a string describing the backward movement
+     * @return a string describing the forward movement
      */
+
     @Override
     public String display() {
-        return "Move back " + steps + " steps";
+        return "Move forward " + steps + " steps";
     }
 }

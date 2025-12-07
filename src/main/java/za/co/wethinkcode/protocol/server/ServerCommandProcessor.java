@@ -5,7 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import za.co.wethinkcode.domain.commands.Command;
-import za.co.wethinkcode.client.commands.StateCommand;
+import za.co.wethinkcode.domain.commands.StateCommand;
 
 import za.co.wethinkcode.domain.model.Position;
 import za.co.wethinkcode.domain.model.Robot;

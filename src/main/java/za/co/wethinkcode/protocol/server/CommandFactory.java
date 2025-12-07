@@ -1,10 +1,6 @@
 package za.co.wethinkcode.protocol.server;
 
-import za.co.wethinkcode.client.commands.*;
-import za.co.wethinkcode.domain.commands.Command;
-import za.co.wethinkcode.domain.commands.DumpCommand;
-import za.co.wethinkcode.domain.commands.QuitCommand;
-import za.co.wethinkcode.domain.commands.RobotsCommand;
+import za.co.wethinkcode.domain.commands.*;
 import za.co.wethinkcode.domain.world.World;
 import za.co.wethinkcode.domain.model.Robot;
 

@@ -6,7 +6,7 @@ import static org.mockito.Mockito.mock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
-import za.co.wethinkcode.client.commands.ReloadCommand;
+import za.co.wethinkcode.domain.commands.ReloadCommand;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.model.Position;
 import za.co.wethinkcode.domain.world.World;

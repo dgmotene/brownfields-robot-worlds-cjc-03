@@ -1,8 +1,8 @@
 package za.co.wethinkcode.protocol.client;
 
 import com.google.gson.JsonObject;
-import za.co.wethinkcode.client.commands.LookCommand;
-import za.co.wethinkcode.client.commands.StateCommand;
+import za.co.wethinkcode.domain.commands.LookCommand;
+import za.co.wethinkcode.domain.commands.StateCommand;
 
 /**
  * Represents a response containing the robot's vision and state information.

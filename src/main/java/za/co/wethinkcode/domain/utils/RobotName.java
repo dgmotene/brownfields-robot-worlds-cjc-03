@@ -1,4 +1,4 @@
-package za.co.wethinkcode.client.utils;
+package za.co.wethinkcode.domain.utils;
 
 public record RobotName(String value) {
     public RobotName {

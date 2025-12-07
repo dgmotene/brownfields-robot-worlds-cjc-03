@@ -11,7 +11,7 @@ import za.co.wethinkcode.domain.model.Position;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.world.World;
 import za.co.wethinkcode.domain.world.WorldConfig;
-import za.co.wethinkcode.client.commands.FireCommand;
+import za.co.wethinkcode.domain.commands.FireCommand;
 import za.co.wethinkcode.client.Play;
 
 import java.util.Scanner;

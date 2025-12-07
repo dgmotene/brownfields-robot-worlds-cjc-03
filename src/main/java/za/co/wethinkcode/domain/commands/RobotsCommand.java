@@ -1,6 +1,5 @@
 package za.co.wethinkcode.domain.commands;
 
-import za.co.wethinkcode.client.commands.StateCommand;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.world.World;
 

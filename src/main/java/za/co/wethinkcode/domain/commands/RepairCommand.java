@@ -1,8 +1,7 @@
-package za.co.wethinkcode.client.commands;
+package za.co.wethinkcode.domain.commands;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import za.co.wethinkcode.domain.commands.Command;
 import za.co.wethinkcode.domain.model.Robot;
 import za.co.wethinkcode.domain.world.World;
 

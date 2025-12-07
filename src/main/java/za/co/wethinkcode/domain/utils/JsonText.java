@@ -1,4 +1,4 @@
-package za.co.wethinkcode.client.utils;
+package za.co.wethinkcode.domain.utils;
 
 public record JsonText(String value) {
     public JsonText {
