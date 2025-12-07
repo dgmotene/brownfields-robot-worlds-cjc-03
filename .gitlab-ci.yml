@@ -118,11 +118,10 @@ release:
   script:
     - |
       echo "Starting release job on branch: $CI_COMMIT_BRANCH"
-      export RELEASE_VERSION="test-${CI_COMMIT_BRANCH}-${CI_COMMIT_SHORT_SHA}"
+      export RELEASE_VERSION="${CI_COMMIT_BRANCH}-${CI_COMMIT_SHORT_SHA}"
       echo "Release Version: $RELEASE_VERSION"
       git config user.email "ci@example.com"
       git config user.name "Gitlab CI"
-      git tag -a "$RELEASE_VERSION" -m "Test release from branch $CI_COMMIT_BRANCH"
       git push https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git --tags
       curl --request POST \
       --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
