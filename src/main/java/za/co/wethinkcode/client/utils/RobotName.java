@@ -1,5 +1,12 @@
 package za.co.wethinkcode.client.utils;
 
+/**
+ * A record that represents a validated robot name.
+ * Ensures the robot name is not null, blank, or contains spaces upon creation.
+ *
+ * @param value the robot name, must not be null, blank, or contain spaces
+ * @throws IllegalArgumentException if the value is null, blank, or contains spaces
+ */
 public record RobotName(String value) {
     public RobotName {
         if (value == null || value.isBlank())

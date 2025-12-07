@@ -132,6 +132,14 @@ public class ClientConnection {
         }
     }
 
+    /**
+     * Sends a request to the server and returns the parsed JSON response.
+     * Combines send and receive operations with JSON parsing.
+     *
+     * @param request the JSON request string to send
+     * @return the parsed JSON response from the server
+     * @throws RuntimeException if no response is received or JSON parsing fails
+     */
     public JsonNode sendRequest(String request) {
         send(request);
         String response = receive();
