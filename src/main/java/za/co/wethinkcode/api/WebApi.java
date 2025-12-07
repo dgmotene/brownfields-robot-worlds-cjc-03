@@ -20,6 +20,13 @@ public class WebApi {
     private final WorldRepository worldRepository;
     private World currentWorld;  // This is the shared world
 
+    /**
+     * Creates and starts the Web API server on the specified port.
+     * Initializes the world repository and sets up the shared world instance
+     * that is synchronized with the socket server.
+     *
+     * @param port the port number to start the HTTP server on
+     */
     public WebApi(int port) {
         this.worldRepository = RepositoryFactory.createWorldRepository();
         this.currentWorld = ServerConsole.getCurrentWorld(); // Same world as socket server!
@@ -37,18 +44,35 @@ public class WebApi {
         System.out.println("   POST /robot/{name} → launch robot (same world as socket clients)\n");
     }
 
+    /**
+     * Defines all HTTP routes and their corresponding handler methods.
+     */
     private void defineRoutes() {
         app.get("/world", this::getCurrentWorld);
         app.get("/world/{name}", this::loadSavedWorld);
         app.post("/robot/{name}", this::launchRobot);
     }
 
+    /**
+     * Handles GET /world requests.
+     * Returns the current world state as JSON, including all robots,
+     * obstacles, and world configuration.
+     *
+     * @param ctx the Javalin HTTP context
+     */
     private void getCurrentWorld(Context ctx) {
         ServerCommandProcessor processor = new ServerCommandProcessor(currentWorld);
         String json = processor.processMessage("{\"command\":\"dump\"}");
         ctx.contentType("application/json").result(json);
     }
 
+    /**
+     * Handles GET /world/{name} requests.
+     * Loads a previously saved world from the database and makes it
+     * the current active world for both HTTP and socket clients.
+     *
+     * @param ctx the Javalin HTTP context containing the world name parameter
+     */
     private void loadSavedWorld(Context ctx) {
         String name = ctx.pathParam("name");
         try {
@@ -71,6 +95,13 @@ public class WebApi {
         }
     }
 
+    /**
+     * Handles POST /robot/{name} requests.
+     * Launches a new robot in the current world with the specified configuration.
+     * Expects JSON body with optional 'type', 'shields', and 'shots' parameters.
+     *
+     * @param ctx the Javalin HTTP context containing robot name and configuration
+     */
     private void launchRobot(Context ctx) {
         String robotName = ctx.pathParam("name");
 
@@ -105,6 +136,12 @@ public class WebApi {
         }
     }
 
+    /**
+     * Helper method to create a JSON error response.
+     *
+     * @param msg the error message
+     * @return a JsonNode representing the error
+     */
     private JsonNode error(String msg) {
         return mapper.createObjectNode().put("error", msg);
     }
