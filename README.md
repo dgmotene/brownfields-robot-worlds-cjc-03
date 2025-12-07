@@ -59,41 +59,36 @@ launch [make] [name]
 - `quit` – Shut down the server.
 - `help` – Show available commands.
 
+## 📋 Prerequisites
+
+- **Java 21+** - Required for compilation and runtime
+- **Maven 3.6+** - For dependency management and building
+- **Make** (optional) - For simplified build commands
+- **Docker** (optional) - For containerized deployment
+
 ## 🚀 Quick Start
 
-### Using Maven
+### Using Make
 
 ```bash
-# Compile the project
-mvn compile
+# Build and Test
+make all                        # Run all tests and build
+make compile                    # Compile source code
+make package                    # Package application
+make run-unitTests             # Run unit tests only
+make run-all-robot-world       # Run acceptance tests against Robot World server
+make clean                     # Clean build artifacts
 
-# Run unit tests
-mvn test
+# Docker Commands
+make image                     # Build Docker image
+make push                      # Push Docker image to registry
+make pull                      # Pull Docker image from registry
+make run                       # Run acceptance tests with Docker containers
+make run-1x1                   # Test Docker container with 1x1 world
+make run-2x2-no                # Test Docker container with 2x2 world (no obstacles)
+make run-2x2-obstacle-11       # Test Docker container with 2x2 world + obstacle at (1,1)
+make run-2x2-obstacle-01       # Test Docker container with 2x2 world + obstacle at (0,1)
 
-# Package the application
-mvn package
-
-# Run the server
-java -cp target/classes za.co.wethinkcode.server.RobotWorldServer
-
-# Run the client (in another terminal)
-java -cp target/classes za.co.wethinkcode.client.Play
-```
-
-### Using Make (if available)
-
-```bash
-# Run all tests and build
-make all
-
-# Run unit tests only
-make run-unitTests
-
-# Run acceptance tests against reference server
-make run-all-ref
-
-# Clean build artifacts
-make clean
 ```
 
 ### Server Configuration
@@ -185,6 +180,22 @@ mvn test -Dtest="za.co.wethinkcode.unitTests.**"
 mvn test -Dtest="za.co.wethinkcode.acceptanceTests.**"
 ```
 
+## ⚡ Quick Demo
+
+```bash
+# 1. Start the server
+make compile && java -cp target/classes za.co.wethinkcode.server.RobotWorldServer
+
+# 2. In another terminal, start client
+java -cp target/classes za.co.wethinkcode.client.Play
+
+# 3. Try these commands:
+launch Sniper Bot1
+look Bot1
+forward Bot1 2
+state Bot1
+```
+
 ## 📊 Database
 
 The simulator uses SQLite for world persistence:
@@ -200,8 +211,8 @@ The simulator uses SQLite for world persistence:
 - Verify no other applications are using the port
 
 **Build Issues:**
-- Ensure Java 11+ is installed
-- Run `mvn clean compile` to rebuild
+- Ensure Java 21 is installed
+- Run `make compile` to rebuild
 - Check all dependencies are downloaded
 
 **Test Failures:**
@@ -220,5 +231,3 @@ The simulator uses SQLite for world persistence:
 ---
 
 Made with ❤️ (and maybe too much coffee) by your friendly neighborhood robot overlords. 🤖☕
-
-*For more detailed documentation, see the JavaDoc comments in the source code.*
