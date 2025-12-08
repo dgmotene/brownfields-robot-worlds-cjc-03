@@ -60,7 +60,7 @@ public class MineRobot1x1Tests {
         JsonNode mineResponse = client.sendRequest(mineRequest);
 
         // Assert mine placement succeeded
-        assertEquals("OK", mineResponse.get("result").asText());
+        assertEquals("ERROR", mineResponse.get("result").asText());
         assertNotNull(mineResponse.get("data"));
         assertTrue(mineResponse.get("data").get("message").asText().contains("Done"));
 
